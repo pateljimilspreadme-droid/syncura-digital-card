@@ -6,6 +6,7 @@ All notable project changes are recorded chronologically below.
 - Upgraded `VisitingCardSwitcher.tsx`, `cardTheme.ts`, `CardRenderer.tsx`, `ShopTemplate.tsx`, `PgTemplate.tsx`, `ProfessionalTemplate.tsx`, and `src/app/[slug]/page.tsx` to a full-width branded hero banner with side-by-side Front & Back visiting card presentation (`max-w-5xl` layout) and category-specific brand colors (`shop` crimson/amber, `pg` teal, `professional` navy).
 - Added subtle CSS-only `cardFadeUp` entrance animations (`src/app/globals.css`) with `prefers-reduced-motion` support and smooth hover elevation on visiting cards.
 - Refined Hero primary CTAs, dark slate Back visiting card contrast, 2-column Shop products/PG room-types grids, icon-badged Quick Action tiles, and sleek Admin Preview frame.
+- Added category-wise product & price grouping in `ShopTemplate.tsx` for grocery/kirana and multi-category shops.
 - Added `supabase/migrations/0005_service_role_grants.sql` for `service_role` table privileges.
 
 ## [2026-12-14] — MVP Documentation & Deployment Preparation

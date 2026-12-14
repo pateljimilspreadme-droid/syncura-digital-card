@@ -7,6 +7,8 @@ All notable project changes are recorded chronologically below.
 - Added subtle CSS-only `cardFadeUp` entrance animations (`src/app/globals.css`) with `prefers-reduced-motion` support and smooth hover elevation on visiting cards.
 - Refined Hero primary CTAs, dark slate Back visiting card contrast, 2-column Shop products/PG room-types grids, icon-badged Quick Action tiles, and sleek Admin Preview frame.
 - Added category-wise product & price grouping in `ShopTemplate.tsx` for grocery/kirana and multi-category shops.
+- Added per-card `theme_color` selector (`navy`, `teal`, `emerald`, `amber`, `crimson`) so each business uses its own brand color instead of one fixed color.
+- Added PG **Weekly Food Menu** (Monday–Sunday Breakfast/Lunch/Dinner) in `PgTemplate.tsx`, `CustomerForm.tsx`, and Zod validation.
 - Added `supabase/migrations/0005_service_role_grants.sql` for `service_role` table privileges.
 
 ## [2026-12-14] — MVP Documentation & Deployment Preparation

@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, UtensilsCrossed } from "lucide-react";
 import { CardActions } from "@/components/cards/CardActions";
 import { CardContactDetails } from "@/components/cards/CardContactDetails";
 import { CardGallery } from "@/components/cards/CardGallery";
@@ -20,13 +20,16 @@ export function PgTemplate({
   media,
   isPreview = false,
 }: TemplateProps) {
-  const theme = getCardTheme("pg");
+  const theme = getCardTheme("pg", profile.theme_color);
   const logo = media.find((m) => m.media_type === "logo");
   const cover = media.find((m) => m.media_type === "cover");
   const gallery = media.filter((m) => m.media_type === "gallery");
   const businessName = profile.business_name || "PG / Accommodation";
   const facilities = profile.facilities ?? [];
   const roomTypes = profile.room_types ?? [];
+  const weeklyMenu = (profile.weekly_menu ?? []).filter(
+    (m) => m.breakfast || m.lunch || m.dinner
+  );
 
   return (
     <div className="space-y-6">
@@ -117,6 +120,57 @@ export function PgTemplate({
             <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
               {profile.accommodation_details}
             </p>
+          </section>
+        )}
+
+        {weeklyMenu.length > 0 && (
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900">
+                <UtensilsCrossed className={`h-4 w-4 ${theme.iconText}`} />
+                <span>Weekly Food Menu</span>
+              </h2>
+              <span className="text-xs text-slate-400">
+                {weeklyMenu.length} days
+              </span>
+            </div>
+
+            <div className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-slate-50/40">
+              {weeklyMenu.map((item) => (
+                <div
+                  key={item.day}
+                  className="grid grid-cols-1 gap-2 p-3.5 sm:grid-cols-4 sm:items-start sm:gap-4"
+                >
+                  <p className="text-sm font-semibold text-slate-900">
+                    {item.day}
+                  </p>
+                  {item.breakfast && (
+                    <div className="text-xs">
+                      <span className="font-semibold uppercase tracking-wide text-slate-400">
+                        Breakfast
+                      </span>
+                      <p className="mt-0.5 text-slate-700">{item.breakfast}</p>
+                    </div>
+                  )}
+                  {item.lunch && (
+                    <div className="text-xs">
+                      <span className="font-semibold uppercase tracking-wide text-slate-400">
+                        Lunch
+                      </span>
+                      <p className="mt-0.5 text-slate-700">{item.lunch}</p>
+                    </div>
+                  )}
+                  {item.dinner && (
+                    <div className="text-xs">
+                      <span className="font-semibold uppercase tracking-wide text-slate-400">
+                        Dinner
+                      </span>
+                      <p className="mt-0.5 text-slate-700">{item.dinner}</p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
           </section>
         )}
 

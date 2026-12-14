@@ -13,6 +13,25 @@ export const TEMPLATE_KEYS = [
   { value: "pg", label: "Accommodation / PG Business" },
 ] as const;
 
+export const THEME_COLORS = [
+  { value: "default", label: "Category Default" },
+  { value: "navy", label: "Corporate Navy" },
+  { value: "teal", label: "Deep Teal" },
+  { value: "emerald", label: "Emerald Green" },
+  { value: "amber", label: "Warm Amber" },
+  { value: "crimson", label: "Brand Crimson" },
+] as const;
+
+export const PG_DAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+] as const;
+
 export const CARD_STATUSES = ["draft", "published", "suspended"] as const;
 
 export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -62,6 +81,13 @@ const pgRoomTypeSchema = z.object({
   details: z.string().trim().optional(),
 });
 
+const pgWeeklyMenuSchema = z.object({
+  day: z.string().trim().min(1),
+  breakfast: z.string().trim().optional(),
+  lunch: z.string().trim().optional(),
+  dinner: z.string().trim().optional(),
+});
+
 const optionalPhoneSchema = z
   .string()
   .trim()
@@ -87,6 +113,10 @@ export const customerWithCardSchema = z.object({
       "Slug must contain only lowercase letters, numbers, and single hyphens."
     ),
   template_key: z.enum(["professional", "shop", "pg"]).default("professional"),
+  theme_color: z
+    .enum(["default", "crimson", "navy", "teal", "emerald", "amber"])
+    .optional()
+    .default("default"),
   status: z.enum(CARD_STATUSES).default("draft"),
 
   // Public-safe profile_data fields
@@ -108,6 +138,7 @@ export const customerWithCardSchema = z.object({
   services: z.array(z.string().trim().min(1)).optional().default([]),
   facilities: z.array(z.string().trim().min(1)).optional().default([]),
   room_types: z.array(pgRoomTypeSchema).optional().default([]),
+  weekly_menu: z.array(pgWeeklyMenuSchema).optional().default([]),
   accommodation_details: z.string().trim().optional().default(""),
   rules: z.string().trim().optional().default(""),
 });
@@ -121,6 +152,10 @@ export function buildProfileData(input: CustomerWithCardInput): CardProfileData 
   const data: CardProfileData = {
     business_name: input.business_name,
   };
+
+  if (input.theme_color && input.theme_color !== "default") {
+    data.theme_color = input.theme_color;
+  }
 
   if (input.owner_name) data.owner_name = input.owner_name;
   if (input.tagline) data.tagline = input.tagline;
@@ -141,6 +176,10 @@ export function buildProfileData(input: CustomerWithCardInput): CardProfileData 
   } else if (input.business_category === "pg") {
     if (input.facilities.length > 0) data.facilities = input.facilities;
     if (input.room_types.length > 0) data.room_types = input.room_types;
+    const cleanMenu = input.weekly_menu.filter(
+      (m) => m.breakfast || m.lunch || m.dinner
+    );
+    if (cleanMenu.length > 0) data.weekly_menu = cleanMenu;
     if (input.accommodation_details) {
       data.accommodation_details = input.accommodation_details;
     }

@@ -9,14 +9,18 @@ import {
 } from "@/app/admin/(protected)/customers/actions";
 import {
   BUSINESS_CATEGORIES,
+  PG_DAYS,
   slugify,
   TEMPLATE_KEYS,
+  THEME_COLORS,
   type CustomerWithCardInput,
 } from "@/lib/validation/customer";
 import type {
   CardProfileData,
   CardStatus,
+  CardThemeColor,
   PgRoomTypeItem,
+  PgWeeklyMenuItem,
   ShopProductItem,
   TemplateKey,
 } from "@/types/database";
@@ -108,6 +112,19 @@ export function CustomerForm({
   const [roomTypes, setRoomTypes] = useState<PgRoomTypeItem[]>(
     pd.room_types ?? []
   );
+  const [weeklyMenu, setWeeklyMenu] = useState<PgWeeklyMenuItem[]>(() =>
+    PG_DAYS.map((day) => {
+      const existing = (pd.weekly_menu ?? []).find(
+        (m) => m.day.toLowerCase() === day.toLowerCase()
+      );
+      return {
+        day,
+        breakfast: existing?.breakfast ?? "",
+        lunch: existing?.lunch ?? "",
+        dinner: existing?.dinner ?? "",
+      };
+    })
+  );
   const [accommodationDetails, setAccommodationDetails] = useState(
     pd.accommodation_details ?? ""
   );
@@ -120,6 +137,9 @@ export function CustomerForm({
   );
   const [templateKey, setTemplateKey] = useState<TemplateKey>(
     initialValues?.template_key ?? "shop"
+  );
+  const [themeColor, setThemeColor] = useState<CardThemeColor>(
+    pd.theme_color ?? "default"
   );
   const [status, setStatus] = useState<CardStatus>(
     initialValues?.status ?? "draft"
@@ -201,6 +221,7 @@ export function CustomerForm({
       business_category: businessCategory,
       slug,
       template_key: templateKey,
+      theme_color: themeColor,
       status,
       owner_name: ownerName,
       tagline,
@@ -218,6 +239,19 @@ export function CustomerForm({
       services: parsedServices,
       facilities: mergedFacilities,
       room_types: cleanRoomTypes,
+      weekly_menu: weeklyMenu
+        .filter(
+          (m) =>
+            (m.breakfast ?? "").trim() ||
+            (m.lunch ?? "").trim() ||
+            (m.dinner ?? "").trim()
+        )
+        .map((m) => ({
+          day: m.day,
+          breakfast: m.breakfast?.trim() || undefined,
+          lunch: m.lunch?.trim() || undefined,
+          dinner: m.dinner?.trim() || undefined,
+        })),
       accommodation_details: accommodationDetails,
       rules,
     };
@@ -859,6 +893,68 @@ export function CustomerForm({
                 className={inputClass}
               />
             </div>
+
+            <div>
+              <p className={labelClass}>Weekly Food Menu (Optional)</p>
+              <p className="mb-3 text-xs text-slate-500">
+                Enter Breakfast, Lunch, or Dinner for the days you want to
+                display on the PG card.
+              </p>
+              <div className="space-y-2.5">
+                {weeklyMenu.map((item, idx) => (
+                  <div
+                    key={item.day}
+                    className="grid grid-cols-1 gap-2 rounded-md border border-slate-200 bg-slate-50/70 p-3 sm:grid-cols-12 sm:items-center"
+                  >
+                    <div className="text-xs font-semibold text-slate-800 sm:col-span-2">
+                      {item.day}
+                    </div>
+                    <div className="sm:col-span-3">
+                      <input
+                        type="text"
+                        disabled={isPending}
+                        placeholder="Breakfast"
+                        value={item.breakfast ?? ""}
+                        onChange={(e) => {
+                          const next = [...weeklyMenu];
+                          next[idx] = { ...item, breakfast: e.target.value };
+                          setWeeklyMenu(next);
+                        }}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <input
+                        type="text"
+                        disabled={isPending}
+                        placeholder="Lunch"
+                        value={item.lunch ?? ""}
+                        onChange={(e) => {
+                          const next = [...weeklyMenu];
+                          next[idx] = { ...item, lunch: e.target.value };
+                          setWeeklyMenu(next);
+                        }}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div className="sm:col-span-4">
+                      <input
+                        type="text"
+                        disabled={isPending}
+                        placeholder="Dinner"
+                        value={item.dinner ?? ""}
+                        onChange={(e) => {
+                          const next = [...weeklyMenu];
+                          next[idx] = { ...item, dinner: e.target.value };
+                          setWeeklyMenu(next);
+                        }}
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 
@@ -924,11 +1020,8 @@ export function CustomerForm({
         <h2 className="text-sm font-semibold text-slate-900">
           6. Digital Card Setup & Status
         </h2>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Media uploads and public card preview will be enabled in Phase 3.
-        </p>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label htmlFor="slug" className={labelClass}>
               Public URL Slug *
@@ -976,6 +1069,27 @@ export function CustomerForm({
               {TEMPLATE_KEYS.map((tpl) => (
                 <option key={tpl.value} value={tpl.value}>
                   {tpl.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="theme_color" className={labelClass}>
+              Brand Color Theme
+            </label>
+            <select
+              id="theme_color"
+              disabled={isPending}
+              value={themeColor}
+              onChange={(e) =>
+                setThemeColor(e.target.value as CardThemeColor)
+              }
+              className={inputClass}
+            >
+              {THEME_COLORS.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
                 </option>
               ))}
             </select>

@@ -19,7 +19,7 @@ export function ProfessionalTemplate({
   media,
   isPreview = false,
 }: TemplateProps) {
-  const theme = getCardTheme("professional");
+  const theme = getCardTheme("professional", profile.theme_color);
   const logo = media.find((m) => m.media_type === "logo");
   const cover = media.find((m) => m.media_type === "cover");
   const gallery = media.filter((m) => m.media_type === "gallery");

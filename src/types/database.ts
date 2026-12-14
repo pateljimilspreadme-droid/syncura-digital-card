@@ -6,6 +6,14 @@ export type BusinessCategory = "shop" | "pg" | "professional" | string;
 
 export type TemplateKey = "professional" | "shop" | "pg";
 
+export type CardThemeColor =
+  | "default"
+  | "crimson"
+  | "navy"
+  | "teal"
+  | "emerald"
+  | "amber";
+
 export interface ShopProductItem {
   name: string;
   category?: string;
@@ -18,11 +26,19 @@ export interface PgRoomTypeItem {
   details?: string;
 }
 
+export interface PgWeeklyMenuItem {
+  day: string;
+  breakfast?: string;
+  lunch?: string;
+  dinner?: string;
+}
+
 /**
  * Public-safe business profile fields stored in digital_cards.profile_data.
  * Private customer contact/internal records must stay in `customers`.
  */
 export interface CardProfileData {
+  theme_color?: CardThemeColor;
   business_name?: string;
   owner_name?: string;
   tagline?: string;
@@ -42,6 +58,7 @@ export interface CardProfileData {
   // PG-specific
   facilities?: string[];
   room_types?: PgRoomTypeItem[];
+  weekly_menu?: PgWeeklyMenuItem[];
   accommodation_details?: string;
   rules?: string;
 }

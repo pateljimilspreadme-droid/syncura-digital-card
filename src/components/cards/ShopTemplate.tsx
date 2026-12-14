@@ -52,7 +52,7 @@ export function ShopTemplate({
   media,
   isPreview = false,
 }: TemplateProps) {
-  const theme = getCardTheme("shop");
+  const theme = getCardTheme("shop", profile.theme_color);
   const logo = media.find((m) => m.media_type === "logo");
   const cover = media.find((m) => m.media_type === "cover");
   const gallery = media.filter((m) => m.media_type === "gallery");

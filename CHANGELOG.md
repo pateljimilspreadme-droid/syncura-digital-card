@@ -2,6 +2,9 @@
 
 All notable project changes are recorded chronologically below.
 
+## [2026-12-15] — Full-Width Branded Hero & Side-by-Side Front/Back Card UI
+- Upgraded `VisitingCardSwitcher.tsx`, `cardTheme.ts`, `CardRenderer.tsx`, `ShopTemplate.tsx`, `PgTemplate.tsx`, `ProfessionalTemplate.tsx`, and `src/app/[slug]/page.tsx` to a full-width branded hero banner with side-by-side Front & Back visiting card presentation (`max-w-5xl` layout) and category-specific brand colors (`shop` crimson/amber, `pg` teal, `professional` navy).
+
 ## [2026-12-14] — MVP Documentation & Deployment Preparation
 - Finalized permanent project documentation: `AGENTS.md`, `PROJECT_STATUS.md`, `DEPLOYMENT.md`, and `CHANGELOG.md`.
 - Updated `.gitignore` to allow tracking `.env.example` while keeping `.env.local` ignored.

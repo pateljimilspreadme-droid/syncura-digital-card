@@ -91,7 +91,7 @@ async function PublicCardContent({ params }: PublicCardPageProps) {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 px-3 py-4 sm:px-4 sm:py-8">
+    <main className="min-h-screen bg-[#F4F6F9]">
       <CardRenderer
         slug={card.slug}
         templateKey={card.template_key}

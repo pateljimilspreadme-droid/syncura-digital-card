@@ -1,7 +1,5 @@
-"use client";
-
 import Image from "next/image";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   BedDouble,
   Building2,
@@ -32,8 +30,6 @@ export function VisitingCardSwitcher({
   coverUrl,
   actionsSlot,
 }: VisitingCardSwitcherProps) {
-  const [side, setSide] = useState<"front" | "back">("front");
-
   const FallbackIcon =
     theme.key === "shop"
       ? Store
@@ -67,169 +63,191 @@ export function VisitingCardSwitcher({
   }[];
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-      {/* Cover photo (clearly visible) or clean solid brand header band */}
-      {coverUrl ? (
-        <div className="relative h-44 w-full bg-slate-100 sm:h-52">
-          <Image
-            src={coverUrl}
-            alt={`${businessName} cover`}
-            fill
-            sizes="(max-width: 640px) 100vw, 600px"
-            className="object-cover"
-            priority
-          />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/25 to-transparent" />
-        </div>
-      ) : (
-        <div className={`h-16 w-full ${theme.headerBandBg}`} />
-      )}
-
-      {/* Top brand accent bar */}
-      <div className={`h-1 w-full ${theme.accentBarBg}`} />
-
-      <div className="p-5 sm:p-6">
-        {/* Card header row: Category tag + Front/Back switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span
-            className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-medium ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}
-          >
-            {theme.categoryLabel}
-          </span>
-
-          <div
-            role="tablist"
-            aria-label="Visiting card view"
-            className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={side === "front"}
-              onClick={() => setSide("front")}
-              className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
-                side === "front"
-                  ? theme.activeTabBg
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Front
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={side === "back"}
-              onClick={() => setSide("back")}
-              className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
-                side === "back"
-                  ? theme.activeTabBg
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Back
-            </button>
+    <div className="space-y-6">
+      {/* Full-Width Branded Hero Banner (inspired by corporate digital card layout) */}
+      <section className={`${theme.heroBg} text-white`}>
+        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+          <div className="inline-flex items-center gap-2 rounded bg-white/10 px-3 py-1 text-xs font-medium text-white/90">
+            <span>{theme.categoryLabel}</span>
+            <span className="text-white/50">/</span>
+            <span>Digital Business Card</span>
           </div>
-        </div>
 
-        {/* Front / Back Card Surface */}
-        {side === "front" ? (
-          <div className="mt-4">
+          <div className="mt-4 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="flex items-start gap-4">
-              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 sm:h-[72px] sm:w-[72px]">
+              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20 bg-white sm:h-20 sm:w-20">
                 {logoUrl ? (
                   <Image
                     src={logoUrl}
                     alt={`${businessName} logo`}
                     fill
-                    sizes="72px"
+                    sizes="80px"
                     className="object-cover"
+                    priority
                   />
                 ) : (
-                  <FallbackIcon className="h-7 w-7 text-slate-400" />
+                  <FallbackIcon className="h-8 w-8 text-slate-400" />
                 )}
               </div>
 
-              <div className="min-w-0 flex-1">
-                <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+              <div className="min-w-0">
+                <h1 className="text-2xl font-bold tracking-tight text-white sm:text-4xl">
                   {businessName}
                 </h1>
                 {profile.owner_name && (
-                  <p className="mt-0.5 text-sm font-medium text-slate-700">
+                  <p className="mt-1 text-sm font-medium text-white/90 sm:text-base">
                     {profile.owner_name}
                   </p>
                 )}
                 {profile.tagline && (
-                  <p className="mt-1 text-sm text-slate-600">
+                  <p className="mt-1 text-sm text-white/80 sm:text-base">
                     {profile.tagline}
+                  </p>
+                )}
+                {profile.opening_hours && (
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-white/80">
+                    <Clock className="h-3.5 w-3.5" />
+                    <span>{profile.opening_hours}</span>
                   </p>
                 )}
               </div>
             </div>
-
-            {(profile.opening_hours || profile.address) && (
-              <div className="mt-4 flex flex-col gap-1.5 border-t border-slate-100 pt-3.5 text-xs text-slate-600 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
-                {profile.opening_hours && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className={`h-3.5 w-3.5 shrink-0 ${theme.iconText}`} />
-                    <span>{profile.opening_hours}</span>
-                  </span>
-                )}
-                {profile.address && (
-                  <span className="inline-flex items-start gap-1.5">
-                    <MapPin
-                      className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${theme.iconText}`}
-                    />
-                    <span className="line-clamp-2">{profile.address}</span>
-                  </span>
-                )}
-              </div>
-            )}
           </div>
-        ) : (
-          <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
-              <p className="text-sm font-semibold text-slate-900">
-                {businessName}
-              </p>
-              {profile.owner_name && (
-                <p className="text-xs font-medium text-slate-600">
-                  {profile.owner_name}
-                </p>
+        </div>
+      </section>
+
+      {/* Main Content Container */}
+      <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
+        {/* Front & Back Visiting Card Presentation (side-by-side on desktop) */}
+        <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {/* Front Card */}
+          <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+            <div className={`h-1.5 w-full ${theme.accentBarBg}`} />
+            <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Front
+                  </span>
+                  <span
+                    className={`rounded border px-2 py-0.5 text-[11px] font-medium ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}
+                  >
+                    {theme.categoryLabel}
+                  </span>
+                </div>
+
+                <div className="mt-4 flex items-center gap-4">
+                  <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+                    {logoUrl ? (
+                      <Image
+                        src={logoUrl}
+                        alt={`${businessName} logo`}
+                        fill
+                        sizes="56px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <FallbackIcon className="h-6 w-6 text-slate-400" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-lg font-bold tracking-tight text-slate-900">
+                      {businessName}
+                    </p>
+                    {profile.owner_name && (
+                      <p className="text-xs font-medium text-slate-600">
+                        {profile.owner_name}
+                      </p>
+                    )}
+                    {profile.tagline && (
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {profile.tagline}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {profile.address && (
+                <div className="mt-5 flex items-start gap-2 border-t border-slate-100 pt-3.5 text-xs text-slate-600">
+                  <MapPin
+                    className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${theme.iconText}`}
+                  />
+                  <span>{profile.address}</span>
+                </div>
               )}
             </div>
-
-            {backEntries.length === 0 ? (
-              <p className="py-4 text-center text-xs text-slate-500">
-                Contact details will appear here once added.
-              </p>
-            ) : (
-              <dl className="mt-3 grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
-                {backEntries.map((entry) => {
-                  const Icon = entry.icon;
-                  return (
-                    <div key={entry.label} className="flex items-start gap-2">
-                      <Icon
-                        className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${theme.iconText}`}
-                      />
-                      <div className="min-w-0">
-                        <dt className="font-medium text-slate-500">
-                          {entry.label}
-                        </dt>
-                        <dd className="break-words text-slate-800">
-                          {entry.value}
-                        </dd>
-                      </div>
-                    </div>
-                  );
-                })}
-              </dl>
-            )}
           </div>
+
+          {/* Back Card */}
+          <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+            <div className={`h-1.5 w-full ${theme.accentBarBg}`} />
+            <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Back
+                  </span>
+                  <span className="text-xs font-semibold text-slate-700">
+                    {businessName}
+                  </span>
+                </div>
+
+                {backEntries.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-slate-500">
+                    Business details will appear here once updated.
+                  </p>
+                ) : (
+                  <dl className="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+                    {backEntries.map((entry) => {
+                      const Icon = entry.icon;
+                      return (
+                        <div key={entry.label} className="flex items-start gap-2">
+                          <Icon
+                            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${theme.iconText}`}
+                          />
+                          <div className="min-w-0">
+                            <dt className="font-medium text-slate-500">
+                              {entry.label}
+                            </dt>
+                            <dd className="break-words text-slate-800">
+                              {entry.value}
+                            </dd>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Cover Photo Banner (if uploaded) */}
+        {coverUrl && (
+          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+            <div className="relative h-48 w-full bg-slate-100 sm:h-64">
+              <Image
+                src={coverUrl}
+                alt={`${businessName} storefront`}
+                fill
+                sizes="(max-width: 640px) 100vw, 960px"
+                className="object-cover"
+                priority
+              />
+            </div>
+          </section>
         )}
 
-        {/* Prominent Quick Actions */}
-        <div className="mt-5 border-t border-slate-100 pt-5">{actionsSlot}</div>
+        {/* Quick Actions Card */}
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+          <h2 className="mb-4 text-sm font-semibold tracking-tight text-slate-900">
+            Quick Actions
+          </h2>
+          {actionsSlot}
+        </section>
       </div>
-    </section>
+    </div>
   );
 }

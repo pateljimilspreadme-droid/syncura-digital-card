@@ -26,7 +26,7 @@ export function ProfessionalTemplate({
   const businessName = profile.business_name || "Business Profile";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <VisitingCardSwitcher
         theme={theme}
         businessName={businessName}
@@ -44,19 +44,21 @@ export function ProfessionalTemplate({
         }
       />
 
-      {profile.description && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h2 className="text-sm font-semibold tracking-tight text-slate-900">
-            About
-          </h2>
-          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
-            {profile.description}
-          </p>
-        </section>
-      )}
+      <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
+        {profile.description && (
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+            <h2 className="text-sm font-semibold tracking-tight text-slate-900">
+              About
+            </h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+              {profile.description}
+            </p>
+          </section>
+        )}
 
-      <CardContactDetails profile={profile} theme={theme} />
-      <CardGallery title="Gallery" items={gallery} />
+        <CardContactDetails profile={profile} theme={theme} />
+        <CardGallery title="Gallery" items={gallery} />
+      </div>
     </div>
   );
 }

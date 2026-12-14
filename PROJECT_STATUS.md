@@ -50,3 +50,20 @@
 - Connect GitHub/Vercel and complete production deployment + Supabase Auth Site URL / Redirect URL configuration.
 - Owner verification and publishing of Mahendra Chaiwala; onboarding PG and 3rd pilot customer.
 - Post-MVP roadmap (not started): QR scan analytics, per-business SEO (`sitemap.xml`, `allow_indexing` toggle, JSON-LD), subscriptions/payments, customer self-service.
+
+---
+
+## 6. Saved Future Task — Complete Backup & Portability System (Deferred)
+
+**Status:** Saved for future implementation (do **not** implement until explicitly requested by the user).
+
+**Goal:** Ensure Syncura Digital Card has an independent backup and portability system so it is not permanently locked to a single Supabase project or provider.
+
+**Saved Requirements:**
+1. **Database Backup:** Documented PostgreSQL backup process exporting schemas, tables (`admin_users`, `customers`, `digital_cards`, `card_media`), records, indexes, functions (`is_active_admin()`, `set_updated_at()`), triggers, RLS policies, migration history, and safely exportable Auth data—restorable to a compatible PostgreSQL/Supabase project.
+2. **Storage Backup:** Download all `card-media` objects preserving folder paths and filenames, plus an object manifest (buckets, paths, MIME types, metadata).
+3. **Configuration Backup:** Document migrations, schema, RLS/grants, Storage config, Auth config, required env variable names (never secrets/passwords/tokens), and Vercel deployment config.
+4. **Independent Backup Structure (gitignored, stored outside Supabase too):**
+   - `backups/database/`, `backups/storage/card-media/`, `backups/configuration/`, `backups/manifests/`, `backups/README.md` (never commit customer data or private images to Git).
+5. **Restore Documentation (`RESTORE_GUIDE.md`):** Step-by-step restore to a new PostgreSQL/Supabase project, re-uploading images, Auth/env/Vercel reconfiguration, verifying existing card URLs/media/QR codes, and listing Supabase-specific code areas if migrating to another provider.
+6. **Safety & Testing:** Non-destructive export scripts, integrity verification, and test restore only in a separate test project when authorized.

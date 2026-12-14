@@ -1,0 +1,151 @@
+import { z } from "zod";
+import type { CardProfileData } from "@/types/database";
+
+export const BUSINESS_CATEGORIES = [
+  { value: "shop", label: "Shop / Retail" },
+  { value: "pg", label: "PG / Accommodation" },
+  { value: "professional", label: "Professional / Service" },
+] as const;
+
+export const TEMPLATE_KEYS = [
+  { value: "professional", label: "Professional Business" },
+  { value: "shop", label: "Shop / Retail Business" },
+  { value: "pg", label: "Accommodation / PG Business" },
+] as const;
+
+export const CARD_STATUSES = ["draft", "published", "suspended"] as const;
+
+export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function slugify(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+const optionalUrlSchema = z
+  .string()
+  .trim()
+  .refine(
+    (val) => {
+      if (!val) return true;
+      try {
+        const url = new URL(val);
+        return url.protocol === "http:" || url.protocol === "https:";
+      } catch {
+        return false;
+      }
+    },
+    { message: "Must be a valid http:// or https:// URL." }
+  );
+
+const optionalEmailSchema = z
+  .string()
+  .trim()
+  .refine((val) => !val || z.string().email().safeParse(val).success, {
+    message: "Enter a valid email address.",
+  });
+
+const shopProductSchema = z.object({
+  name: z.string().trim().min(1, "Product name is required."),
+  category: z.string().trim().optional(),
+  description: z.string().trim().optional(),
+  price: z.string().trim().optional(),
+});
+
+const pgRoomTypeSchema = z.object({
+  type: z.string().trim().min(1, "Room type is required."),
+  details: z.string().trim().optional(),
+});
+
+const optionalPhoneSchema = z
+  .string()
+  .trim()
+  .refine((val) => !val || val.length >= 7, {
+    message: "Contact phone number must be at least 7 characters.",
+  });
+
+export const customerWithCardSchema = z.object({
+  // Private customer fields (stored in `customers`)
+  customer_name: z.string().trim().min(2, "Customer name is required."),
+  business_name: z.string().trim().min(2, "Business name is required."),
+  phone: optionalPhoneSchema.optional().default(""),
+  email: optionalEmailSchema.optional().default(""),
+  business_category: z.string().trim().min(1, "Business category is required."),
+
+  // Digital card fields (stored in `digital_cards`)
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(
+      SLUG_REGEX,
+      "Slug must contain only lowercase letters, numbers, and single hyphens."
+    ),
+  template_key: z.enum(["professional", "shop", "pg"]).default("professional"),
+  status: z.enum(CARD_STATUSES).default("draft"),
+
+  // Public-safe profile_data fields
+  owner_name: z.string().trim().optional().default(""),
+  tagline: z.string().trim().optional().default(""),
+  description: z.string().trim().optional().default(""),
+  opening_hours: z.string().trim().optional().default(""),
+  public_phone: z.string().trim().optional().default(""),
+  whatsapp: z.string().trim().optional().default(""),
+  public_email: optionalEmailSchema.optional().default(""),
+  website: optionalUrlSchema.optional().default(""),
+  address: z.string().trim().optional().default(""),
+  google_maps_url: optionalUrlSchema.optional().default(""),
+  instagram_url: optionalUrlSchema.optional().default(""),
+  facebook_url: optionalUrlSchema.optional().default(""),
+
+  // Category-specific fields
+  products: z.array(shopProductSchema).optional().default([]),
+  services: z.array(z.string().trim().min(1)).optional().default([]),
+  facilities: z.array(z.string().trim().min(1)).optional().default([]),
+  room_types: z.array(pgRoomTypeSchema).optional().default([]),
+  accommodation_details: z.string().trim().optional().default(""),
+  rules: z.string().trim().optional().default(""),
+});
+
+export type CustomerWithCardInput = z.infer<typeof customerWithCardSchema>;
+
+/**
+ * Strips empty strings/arrays and builds clean public-safe JSONB for digital_cards.profile_data.
+ */
+export function buildProfileData(input: CustomerWithCardInput): CardProfileData {
+  const data: CardProfileData = {
+    business_name: input.business_name,
+  };
+
+  if (input.owner_name) data.owner_name = input.owner_name;
+  if (input.tagline) data.tagline = input.tagline;
+  if (input.description) data.description = input.description;
+  if (input.opening_hours) data.opening_hours = input.opening_hours;
+  if (input.public_phone) data.public_phone = input.public_phone;
+  if (input.whatsapp) data.whatsapp = input.whatsapp;
+  if (input.public_email) data.public_email = input.public_email;
+  if (input.website) data.website = input.website;
+  if (input.address) data.address = input.address;
+  if (input.google_maps_url) data.google_maps_url = input.google_maps_url;
+  if (input.instagram_url) data.instagram_url = input.instagram_url;
+  if (input.facebook_url) data.facebook_url = input.facebook_url;
+
+  if (input.business_category === "shop") {
+    if (input.products.length > 0) data.products = input.products;
+    if (input.services.length > 0) data.services = input.services;
+  } else if (input.business_category === "pg") {
+    if (input.facilities.length > 0) data.facilities = input.facilities;
+    if (input.room_types.length > 0) data.room_types = input.room_types;
+    if (input.accommodation_details) {
+      data.accommodation_details = input.accommodation_details;
+    }
+    if (input.rules) data.rules = input.rules;
+  }
+
+  return data;
+}

@@ -1,0 +1,34 @@
+# Changelog — Syncura Digital Card
+
+All notable project changes are recorded chronologically below.
+
+## [2026-12-14] — MVP Documentation & Deployment Preparation
+- Finalized permanent project documentation: `AGENTS.md`, `PROJECT_STATUS.md`, `DEPLOYMENT.md`, and `CHANGELOG.md`.
+- Updated `.gitignore` to allow tracking `.env.example` while keeping `.env.local` ignored.
+
+## [2026-12-14] — Public Card UI Redesign (Templates & Visiting Card Switcher)
+- Added category-aware brand themes (`src/components/cards/cardTheme.ts`) and interactive **Front / Back** visiting card switcher (`VisitingCardSwitcher.tsx`).
+- Updated `ShopTemplate`, `PgTemplate`, `ProfessionalTemplate`, `CardActions`, `CardContactDetails`, `CardGallery`, and `CardRenderer`.
+
+## [2026-12-14] — Phase 4: QR Code Generation & Management
+- Installed `qrcode` and `@types/qrcode`.
+- Added `src/lib/qr.ts` with production `NEXT_PUBLIC_APP_URL` validation (rejects missing/`localhost` URLs in production).
+- Added `/admin/customers/[id]/qr`, `QrCodePanel.tsx` (PNG/SVG downloads, Copy URL, Share, Print layout, Draft/Suspended warnings), and slug-change warning in `CustomerForm.tsx`.
+
+## [2026-12-14] — Pilot Customer Setup (Mahendra Chaiwala)
+- Applied migration `0004_optional_customer_phone.sql` making `customers.phone` nullable without affecting existing records.
+- Updated TypeScript types, Zod validation, server actions, and admin UI for optional customer phone.
+- Created `mahendra-chaiwala` in `draft` status and prepared enhanced WebP storefront/logo visuals.
+
+## [2026-12-14] — Phase 3: Public Digital Card & Storage
+- Applied migration `0003_storage_card_media.sql` creating the `card-media` bucket and admin-only write RLS policies.
+- Implemented `/[slug]`, `/api/cards/[slug]/vcard`, `/admin/customers/[id]/preview`, `CardMediaManager`, and safe logo/cover replacement actions.
+
+## [2026-12-14] — Phase 2: Customer & Digital Card Management
+- Implemented `/admin/customers` (search, category filter, status filter, quick status toggle), `/admin/customers/new`, and `/admin/customers/[id]/edit`.
+- Added `CardProfileData` types, Zod validation, and authenticated RLS server actions.
+
+## [2026-12-14] — Phase 1: Project Foundation & Auth
+- Initialized Next.js 16, TypeScript, Tailwind CSS, and Supabase SSR (`src/proxy.ts` + `requireAdmin()`).
+- Applied `0001_initial_schema.sql` and `0002_table_grants.sql` (`admin_users`, `customers`, `digital_cards`, `card_media`, `is_active_admin()`).
+- Built `/admin/login` and `/admin` Dashboard shell.

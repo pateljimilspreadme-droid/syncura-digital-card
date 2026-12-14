@@ -50,6 +50,7 @@ export function CardActions({
     directionsUrl
       ? {
           label: "Directions",
+          sublabel: "Open in Google Maps",
           href: directionsUrl,
           icon: MapPin,
           external: true,
@@ -58,6 +59,7 @@ export function CardActions({
     profile.public_email
       ? {
           label: "Email",
+          sublabel: "Send an email",
           href: `mailto:${profile.public_email}`,
           icon: Mail,
           external: false,
@@ -66,6 +68,7 @@ export function CardActions({
     profile.website
       ? {
           label: "Website",
+          sublabel: "Visit official site",
           href: profile.website,
           icon: Globe,
           external: true,
@@ -73,21 +76,22 @@ export function CardActions({
       : null,
   ].filter(Boolean) as {
     label: string;
+    sublabel: string;
     href: string;
     icon: typeof Mail;
     external: boolean;
   }[];
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       {hasPrimary && (
         <div
-          className={`grid grid-cols-1 gap-2.5 ${telNumber && waNumber ? "sm:grid-cols-2" : ""}`}
+          className={`grid grid-cols-1 gap-3 ${telNumber && waNumber ? "sm:grid-cols-2" : ""}`}
         >
           {telNumber && (
             <a
               href={`tel:${telNumber}`}
-              className={`inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium text-white transition-colors ${theme.primaryBtnBg}`}
+              className={`inline-flex items-center justify-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:-translate-y-0.5 ${theme.primaryBtnBg}`}
             >
               <Phone className="h-4 w-4" />
               <span>Call Now</span>
@@ -98,7 +102,7 @@ export function CardActions({
               href={`https://wa.me/${waNumber}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-800"
+              className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:bg-emerald-800"
             >
               <MessageCircle className="h-4 w-4" />
               <span>WhatsApp</span>
@@ -109,12 +113,12 @@ export function CardActions({
 
       {secondaryActions.length > 0 && (
         <div
-          className={`grid gap-2.5 ${
+          className={`grid gap-3 ${
             secondaryActions.length === 1
               ? "grid-cols-1"
               : secondaryActions.length === 2
-                ? "grid-cols-2"
-                : "grid-cols-3"
+                ? "grid-cols-1 sm:grid-cols-2"
+                : "grid-cols-1 sm:grid-cols-3"
           }`}
         >
           {secondaryActions.map((action) => {
@@ -125,10 +129,21 @@ export function CardActions({
                 href={action.href}
                 target={action.external ? "_blank" : undefined}
                 rel={action.external ? "noopener noreferrer" : undefined}
-                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50"
+                className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-xs"
               >
-                <Icon className={`h-4 w-4 ${theme.iconText}`} />
-                <span>{action.label}</span>
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${theme.iconBg} ${theme.iconText}`}
+                >
+                  <Icon className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900">
+                    {action.label}
+                  </p>
+                  <p className="truncate text-[11px] text-slate-500">
+                    {action.sublabel}
+                  </p>
+                </div>
               </a>
             );
           })}
@@ -136,18 +151,22 @@ export function CardActions({
       )}
 
       <div
-        className={`grid grid-cols-1 gap-2.5 ${!isPreview ? "sm:grid-cols-2" : ""}`}
+        className={`grid grid-cols-1 gap-3 ${!isPreview ? "sm:grid-cols-2" : ""}`}
       >
         {!isPreview && (
           <a
             href={`/api/cards/${slug}/vcard`}
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50"
           >
             <Download className="h-4 w-4 text-slate-700" />
-            <span>Save Contact</span>
+            <span>Save Contact (.vcf)</span>
           </a>
         )}
-        <ShareProfileButton businessName={businessName} slug={slug} />
+        <ShareProfileButton
+          businessName={businessName}
+          slug={slug}
+          className="rounded-xl py-3 font-semibold"
+        />
       </div>
     </div>
   );

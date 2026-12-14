@@ -90,13 +90,15 @@ async function PreviewContent({ params }: AdminPreviewPageProps) {
         </div>
       </div>
 
-      <CardRenderer
-        slug={card.slug}
-        templateKey={card.template_key}
-        profile={(card.profile_data ?? {}) as CardProfileData}
-        media={media}
-        isPreview
-      />
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#F4F6F9] shadow-sm">
+        <CardRenderer
+          slug={card.slug}
+          templateKey={card.template_key}
+          profile={(card.profile_data ?? {}) as CardProfileData}
+          media={media}
+          isPreview
+        />
+      </div>
     </div>
   );
 }

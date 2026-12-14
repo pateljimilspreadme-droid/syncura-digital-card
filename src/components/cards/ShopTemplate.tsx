@@ -30,11 +30,13 @@ export function ShopTemplate({
   return (
     <div className="space-y-6">
       <VisitingCardSwitcher
+        slug={slug}
         theme={theme}
         businessName={businessName}
         profile={profile}
         logoUrl={logo ? getPublicMediaUrl(logo.image_path) : null}
         coverUrl={cover ? getPublicMediaUrl(cover.image_path) : null}
+        isPreview={isPreview}
         actionsSlot={
           <CardActions
             slug={slug}
@@ -48,51 +50,56 @@ export function ShopTemplate({
 
       <div className="animate-card-up animate-delay-3 mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
         {profile.description && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-            <h2 className="text-sm font-semibold tracking-tight text-slate-900">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-base font-semibold tracking-tight text-slate-900">
               About {businessName}
             </h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+            <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
               {profile.description}
             </p>
           </section>
         )}
 
         {products.length > 0 && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-            <h2 className="text-sm font-semibold tracking-tight text-slate-900">
-              Products & Categories
-            </h2>
-            <div className="mt-3.5 divide-y divide-slate-100">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold tracking-tight text-slate-900">
+                Products & Menu
+              </h2>
+              <span className="text-xs text-slate-400">
+                {products.length} items
+              </span>
+            </div>
+            <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {products.map((product, index) => (
                 <div
                   key={`${product.name}-${index}`}
-                  className="py-3 first:pt-0 last:pb-0"
+                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/50 p-4 transition-colors hover:border-slate-300 hover:bg-white"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-medium text-slate-900">
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="text-sm font-semibold text-slate-900">
                         {product.name}
                       </p>
-                      {product.category && (
-                        <p className="text-xs text-slate-500">
-                          {product.category}
-                        </p>
+                      {product.price && (
+                        <span
+                          className={`shrink-0 rounded-md border px-2 py-0.5 text-xs font-semibold ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}
+                        >
+                          {product.price}
+                        </span>
                       )}
                     </div>
-                    {product.price && (
-                      <span
-                        className={`shrink-0 rounded border px-2 py-0.5 text-xs font-medium ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}
-                      >
-                        {product.price}
-                      </span>
+                    {product.category && (
+                      <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                        {product.category}
+                      </p>
+                    )}
+                    {product.description && (
+                      <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                        {product.description}
+                      </p>
                     )}
                   </div>
-                  {product.description && (
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                      {product.description}
-                    </p>
-                  )}
                 </div>
               ))}
             </div>
@@ -100,15 +107,15 @@ export function ShopTemplate({
         )}
 
         {services.length > 0 && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-            <h2 className="text-sm font-semibold tracking-tight text-slate-900">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-base font-semibold tracking-tight text-slate-900">
               Services
             </h2>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3.5 flex flex-wrap gap-2">
               {services.map((service) => (
                 <span
                   key={service}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800"
                 >
                   {service}
                 </span>

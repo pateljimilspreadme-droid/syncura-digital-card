@@ -31,11 +31,13 @@ export function PgTemplate({
   return (
     <div className="space-y-6">
       <VisitingCardSwitcher
+        slug={slug}
         theme={theme}
         businessName={businessName}
         profile={profile}
         logoUrl={logo ? getPublicMediaUrl(logo.image_path) : null}
         coverUrl={cover ? getPublicMediaUrl(cover.image_path) : null}
+        isPreview={isPreview}
         actionsSlot={
           <CardActions
             slug={slug}
@@ -49,28 +51,32 @@ export function PgTemplate({
 
       <div className="animate-card-up animate-delay-3 mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
         {profile.description && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-            <h2 className="text-sm font-semibold tracking-tight text-slate-900">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-base font-semibold tracking-tight text-slate-900">
               Property Overview
             </h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+            <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
               {profile.description}
             </p>
           </section>
         )}
 
         {facilities.length > 0 && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-            <h2 className="text-sm font-semibold tracking-tight text-slate-900">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-base font-semibold tracking-tight text-slate-900">
               Available Facilities
             </h2>
-            <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {facilities.map((facility) => (
                 <li
                   key={facility}
-                  className="flex items-center gap-2 text-sm text-slate-700"
+                  className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-xs font-medium text-slate-800 sm:text-sm"
                 >
-                  <Check className={`h-4 w-4 shrink-0 ${theme.iconText}`} />
+                  <span
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${theme.iconBg} ${theme.iconText}`}
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                  </span>
                   <span>{facility}</span>
                 </li>
               ))}
@@ -79,21 +85,21 @@ export function PgTemplate({
         )}
 
         {roomTypes.length > 0 && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-            <h2 className="text-sm font-semibold tracking-tight text-slate-900">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-base font-semibold tracking-tight text-slate-900">
               Room Types
             </h2>
-            <div className="mt-3 divide-y divide-slate-100">
+            <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {roomTypes.map((room, index) => (
                 <div
                   key={`${room.type}-${index}`}
-                  className="py-2.5 first:pt-0 last:pb-0"
+                  className="rounded-xl border border-slate-200 bg-slate-50/50 p-4"
                 >
-                  <p className="text-sm font-medium text-slate-900">
+                  <p className="text-sm font-semibold text-slate-900">
                     {room.type}
                   </p>
                   {room.details && (
-                    <p className="mt-0.5 text-xs text-slate-600">
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
                       {room.details}
                     </p>
                   )}
@@ -104,22 +110,22 @@ export function PgTemplate({
         )}
 
         {profile.accommodation_details && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-            <h2 className="text-sm font-semibold tracking-tight text-slate-900">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-base font-semibold tracking-tight text-slate-900">
               Accommodation Details
             </h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+            <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
               {profile.accommodation_details}
             </p>
           </section>
         )}
 
         {profile.rules && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-            <h2 className="text-sm font-semibold tracking-tight text-slate-900">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-base font-semibold tracking-tight text-slate-900">
               Rules & Important Information
             </h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+            <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-700">
               {profile.rules}
             </p>
           </section>

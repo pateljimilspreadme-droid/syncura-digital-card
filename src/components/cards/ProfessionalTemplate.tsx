@@ -44,7 +44,7 @@ export function ProfessionalTemplate({
         }
       />
 
-      <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
+      <div className="animate-card-up animate-delay-3 mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
         {profile.description && (
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
             <h2 className="text-sm font-semibold tracking-tight text-slate-900">

@@ -66,7 +66,7 @@ export function VisitingCardSwitcher({
     <div className="space-y-6">
       {/* Full-Width Branded Hero Banner (inspired by corporate digital card layout) */}
       <section className={`${theme.heroBg} text-white`}>
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="animate-card-up mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
           <div className="inline-flex items-center gap-2 rounded bg-white/10 px-3 py-1 text-xs font-medium text-white/90">
             <span>{theme.categoryLabel}</span>
             <span className="text-white/50">/</span>
@@ -119,9 +119,9 @@ export function VisitingCardSwitcher({
       {/* Main Content Container */}
       <div className="mx-auto max-w-5xl space-y-6 px-4 sm:px-6">
         {/* Front & Back Visiting Card Presentation (side-by-side on desktop) */}
-        <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <section className="animate-card-up animate-delay-1 grid grid-cols-1 gap-5 md:grid-cols-2">
           {/* Front Card */}
-          <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-shadow duration-200 hover:shadow-md">
             <div className={`h-1.5 w-full ${theme.accentBarBg}`} />
             <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
               <div>
@@ -180,7 +180,7 @@ export function VisitingCardSwitcher({
           </div>
 
           {/* Back Card */}
-          <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-shadow duration-200 hover:shadow-md">
             <div className={`h-1.5 w-full ${theme.accentBarBg}`} />
             <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
               <div>
@@ -226,7 +226,7 @@ export function VisitingCardSwitcher({
 
         {/* Cover Photo Banner (if uploaded) */}
         {coverUrl && (
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <section className="animate-card-up animate-delay-2 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
             <div className="relative h-48 w-full bg-slate-100 sm:h-64">
               <Image
                 src={coverUrl}
@@ -241,7 +241,7 @@ export function VisitingCardSwitcher({
         )}
 
         {/* Quick Actions Card */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+        <section className="animate-card-up animate-delay-2 rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
           <h2 className="mb-4 text-sm font-semibold tracking-tight text-slate-900">
             Quick Actions
           </h2>

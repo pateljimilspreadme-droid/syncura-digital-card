@@ -5,10 +5,11 @@ import { Suspense } from "react";
 import { AlertCircle, ArrowLeft, Eye, Pencil } from "lucide-react";
 import { QrCodePanel } from "@/components/admin/QrCodePanel";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { getCardTheme } from "@/components/cards/cardTheme";
 import { requireAdmin } from "@/lib/auth";
 import { buildCardPublicUrl, generateQrAssets } from "@/lib/qr";
 import { createClient } from "@/lib/supabase/server";
-import type { CustomerWithCard } from "@/types/database";
+import type { CardProfileData, CustomerWithCard } from "@/types/database";
 
 export const metadata: Metadata = {
   title: "QR Code | Syncura Digital Card Admin",
@@ -16,6 +17,25 @@ export const metadata: Metadata = {
 
 interface CustomerQrPageProps {
   params: Promise<{ id: string }>;
+}
+
+const BRAND_HEX_MAP: Record<string, string> = {
+  crimson: "#8B1A1A",
+  navy: "#0B3566",
+  teal: "#0F4C4C",
+  emerald: "#065F46",
+  amber: "#92400E",
+};
+
+function resolveBrandHex(
+  templateKey: string,
+  themeColor?: string
+): string {
+  if (themeColor && themeColor !== "default" && BRAND_HEX_MAP[themeColor]) {
+    return BRAND_HEX_MAP[themeColor];
+  }
+  if (templateKey === "pg") return BRAND_HEX_MAP.teal;
+  return BRAND_HEX_MAP.navy;
 }
 
 async function QrContent({ params }: CustomerQrPageProps) {
@@ -63,6 +83,9 @@ async function QrContent({ params }: CustomerQrPageProps) {
     );
   }
 
+  const profile = (card.profile_data ?? {}) as CardProfileData;
+  const theme = getCardTheme(card.template_key, profile.theme_color);
+  const brandHex = resolveBrandHex(card.template_key, profile.theme_color);
   const { pngDataUrl, svgMarkup } = await generateQrAssets(publicUrl);
 
   return (
@@ -78,7 +101,7 @@ async function QrContent({ params }: CustomerQrPageProps) {
           </Link>
           <span className="text-slate-300">|</span>
           <h1 className="text-lg font-semibold tracking-tight text-slate-900">
-            QR Code
+            QR Code Studio
           </h1>
           <StatusBadge status={card.status} />
         </div>
@@ -103,6 +126,9 @@ async function QrContent({ params }: CustomerQrPageProps) {
 
       <QrCodePanel
         businessName={customer.business_name}
+        categoryLabel={theme.categoryLabel}
+        tagline={profile.tagline ?? ""}
+        brandHex={brandHex}
         slug={card.slug}
         status={card.status}
         publicUrl={publicUrl}
@@ -117,7 +143,7 @@ export default function CustomerQrPage({ params }: CustomerQrPageProps) {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto h-80 w-full max-w-md rounded-lg border border-slate-200 bg-white" />
+        <div className="mx-auto h-96 w-full max-w-5xl rounded-xl border border-slate-200 bg-white" />
       }
     >
       <QrContent params={params} />

@@ -81,7 +81,7 @@ function buildBrandedSvg(params: {
   brandHex: string;
   accentHex?: string;
   eyebrowHex?: string;
-  publicUrl: string;
+  publicUrl?: string;
   scanText: string;
   svgMarkup: string;
 }): string {
@@ -91,13 +91,13 @@ function buildBrandedSvg(params: {
     brandHex,
     accentHex = brandHex,
     eyebrowHex = "#e2e8f0",
-    publicUrl,
+    publicUrl = "",
     scanText,
     svgMarkup,
   } = params;
   const { viewBox, inner } = extractInnerSvgContent(svgMarkup);
   const nameLines = wrapLines(businessName, 24);
-  const urlLines = wrapLines(publicUrl, 48);
+  const urlLines = publicUrl ? wrapLines(publicUrl, 48) : [];
 
   const nameSvg = nameLines
     .map(
@@ -138,7 +138,7 @@ async function renderBrandedPngDataUrl(params: {
   brandHex: string;
   accentHex?: string;
   eyebrowHex?: string;
-  publicUrl: string;
+  publicUrl?: string;
   scanText: string;
   qrPngDataUrl: string;
 }): Promise<string> {
@@ -148,7 +148,7 @@ async function renderBrandedPngDataUrl(params: {
     brandHex,
     accentHex = brandHex,
     eyebrowHex = "rgba(255,255,255,0.82)",
-    publicUrl,
+    publicUrl = "",
     scanText,
     qrPngDataUrl,
   } = params;
@@ -216,13 +216,15 @@ async function renderBrandedPngDataUrl(params: {
   ctx.font = "700 32px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText(scanText, 540, 1122);
 
-  // Public URL
-  ctx.fillStyle = "#5F696D";
-  ctx.font = "500 22px ui-monospace, SFMono-Regular, Menlo, monospace";
-  const urlLines = wrapLines(publicUrl, 48);
-  urlLines.forEach((line, idx) => {
-    ctx.fillText(line, 540, 1168 + idx * 32);
-  });
+  // Optional sub-label (e.g. vehicle number, never raw URL)
+  if (publicUrl) {
+    ctx.fillStyle = "#5F696D";
+    ctx.font = "600 24px ui-monospace, SFMono-Regular, Menlo, monospace";
+    const urlLines = wrapLines(publicUrl, 48);
+    urlLines.forEach((line, idx) => {
+      ctx.fillText(line, 540, 1172 + idx * 34);
+    });
+  }
 
   // Footer divider & attribution
   ctx.strokeStyle = "#E3E7E8";
@@ -282,10 +284,7 @@ export function QrCodePanel({
               brandHex: effectiveHex,
               accentHex: effectiveAccentHex,
               eyebrowHex: effectiveEyebrowHex,
-              publicUrl:
-                isCarSticker && vehicleNumber
-                  ? `${vehicleNumber} · ${publicUrl}`
-                  : publicUrl,
+              publicUrl: isCarSticker && vehicleNumber ? vehicleNumber : "",
               scanText: scanText.trim() || CALLOUT_PRESETS[0],
               qrPngDataUrl: pngDataUrl,
             });
@@ -315,10 +314,7 @@ export function QrCodePanel({
             brandHex: effectiveHex,
             accentHex: effectiveAccentHex,
             eyebrowHex: effectiveEyebrowHex,
-            publicUrl:
-              isCarSticker && vehicleNumber
-                ? `${vehicleNumber} · ${publicUrl}`
-                : publicUrl,
+            publicUrl: isCarSticker && vehicleNumber ? vehicleNumber : "",
             scanText: scanText.trim() || CALLOUT_PRESETS[0],
             svgMarkup,
           });
@@ -447,13 +443,10 @@ export function QrCodePanel({
                   {scanText.trim() || "Scan to Contact Vehicle Owner"}
                 </p>
                 {vehicleNumber && (
-                  <p className="mt-1.5 inline-block rounded border border-[#CDD3D5] bg-[#F5F7F7] px-2.5 py-0.5 font-mono text-xs font-bold text-[#0E1113]">
+                  <p className="mt-2 inline-block rounded border border-[#CDD3D5] bg-[#F5F7F7] px-3 py-0.5 font-mono text-xs font-bold text-[#0E1113]">
                     {vehicleNumber}
                   </p>
                 )}
-                <p className="mt-1.5 break-all font-mono text-[11px] text-[#5F696D]">
-                  {publicUrl}
-                </p>
 
                 <div className="mt-5 border-t border-[#E3E7E8] pt-3.5 text-[11px] font-semibold tracking-wide text-[#0B7A72]">
                   SYNCURA SOLUTIONS · DIGITAL PARKING TAG
@@ -493,9 +486,6 @@ export function QrCodePanel({
 
                 <p className="mt-5 text-sm font-bold text-slate-900">
                   {scanText.trim() || CALLOUT_PRESETS[0]}
-                </p>
-                <p className="mt-1.5 break-all font-mono text-xs text-slate-500">
-                  {publicUrl}
                 </p>
 
                 <div className="mt-6 border-t border-slate-100 pt-4 text-[11px] font-medium text-slate-400">

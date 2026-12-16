@@ -266,9 +266,9 @@ export function QrCodePanel({
   const [downloadingPng, setDownloadingPng] = useState(false);
 
   const isCarSticker = cardMode === "car_sticker";
-  const effectiveHex = isCarSticker ? "#0B0D0E" : brandHex;
-  const effectiveAccentHex = isCarSticker ? "#0B7A72" : brandHex;
-  const effectiveEyebrowHex = isCarSticker ? "#3DD6C8" : "#e2e8f0";
+  const effectiveHex = isCarSticker ? "#0B7A72" : brandHex;
+  const effectiveAccentHex = isCarSticker ? "#075F58" : brandHex;
+  const effectiveEyebrowHex = isCarSticker ? "#E3F7F5" : "#e2e8f0";
   const effectiveTitle = isCarSticker ? "SYNCURA SOLUTIONS" : businessName;
   const effectiveCategory = isCarSticker ? "SMART VEHICLE QR" : categoryLabel;
 
@@ -412,20 +412,20 @@ export function QrCodePanel({
         {/* Left: Live Printable QR Card Preview */}
         <div className="lg:col-span-6">
           {cardMode === "car_sticker" ? (
-            <div className="mx-auto max-w-md overflow-hidden rounded-2xl border-2 border-[#0E1113] bg-white shadow-sm print:shadow-none">
-              <div className="bg-[#0B0D0E] px-6 py-5 text-center text-white">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#0E9488]/40 bg-[#0B7A72]/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#3DD6C8]">
+            <div className="mx-auto max-w-md overflow-hidden rounded-2xl border-2 border-[#0B7A72] bg-white shadow-sm print:shadow-none">
+              <div className="bg-[#0B7A72] px-6 py-5 text-center text-white">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#075F58]/80 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#E3F7F5]">
                   <Car className="h-3 w-3" />
                   <span>Smart Vehicle QR</span>
                 </div>
                 <h2 className="mt-2 text-2xl font-extrabold tracking-wide text-white">
                   SYNCURA SOLUTIONS
                 </h2>
-                <p className="mt-0.5 text-[11px] text-[#CDD3D5]">
+                <p className="mt-0.5 text-[11px] text-[#E3F7F5]">
                   Wrong Parking? · Emergency? · Need Car Moved?
                 </p>
               </div>
-              <div className="h-1.5 w-full bg-[#0B7A72]" />
+              <div className="h-1.5 w-full bg-[#075F58]" />
 
               <div className="p-6 text-center sm:p-7">
                 <div className="inline-block rounded-2xl border-2 border-[#E3E7E8] bg-white p-3.5 shadow-xs">

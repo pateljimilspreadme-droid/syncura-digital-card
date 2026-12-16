@@ -52,14 +52,17 @@ export function CardRenderer({
         />
       )}
 
-      <footer className="mt-10 border-t border-slate-200 bg-white py-6 text-center">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <p className="text-xs font-semibold text-slate-700">{businessName}</p>
-          <p className="mt-1 text-[11px] text-slate-400">
-            Powered by Syncura Digital Card
-          </p>
-        </div>
-      </footer>
+      {/* The parking template has its own Syncura footer. */}
+      {templateKey !== "parking" && (
+        <footer className="mt-10 border-t border-slate-200 bg-white py-6 text-center">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <p className="text-xs font-semibold text-slate-700">{businessName}</p>
+            <p className="mt-1 text-[11px] text-slate-400">
+              Powered by Syncura Digital Card
+            </p>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 # Syncura Digital Card — Project Status
 
-**Last Updated:** 2026-12-14  
+**Last Updated:** 2026-12-16  
 **Current Stage:** MVP Feature-Complete (Phases 1–4 Complete); Pending Vercel Production Deployment
 
 ---
@@ -11,6 +11,9 @@
 - **Phase 2 — Customer & Digital Card Management:** Customer listing with search, category filter, status filter; Add/Edit customer & card forms; Shop, PG, and Professional category support; Draft/Published/Suspended status controls; Zod validation; optional internal `customers.phone`.
 - **Phase 3 — Public Digital Card Experience:** Public `/[slug]` route (published-only), Admin Preview (`/admin/customers/[id]/preview`), Supabase Storage `card-media` integration with safe logo/cover replacement, Shop/PG/Professional templates, Front/Back visiting card switcher, Call/WhatsApp/Email/Website/Directions/Share actions, and `.vcf` vCard download (`/api/cards/[slug]/vcard`).
 - **Phase 4 — QR Code Generation & Management:** Protected `/admin/customers/[id]/qr` page generating high-contrast PNG (`1024×1024`) and SVG QR codes encoding only the permanent public card URL, Copy URL, Print layout, status-aware warnings, and production `NEXT_PUBLIC_APP_URL` validation.
+
+- **Public Vehicle QR Page (2026-12-16):** Redesigned. Website `syncurasolution.com` (showed a Hostinger parked-domain page on 2026-12-16) and WhatsApp contact set in `src/lib/brand.ts`.
+- **Digital Parking Tag (2026-12-16):** Car Sticker design rebuilt to the approved reference; one SVG drives preview, PNG, SVG and print. Pending manual check in the signed-in admin page and a physical test print/scan.
 
 ---
 

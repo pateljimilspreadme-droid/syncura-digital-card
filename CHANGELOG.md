@@ -2,6 +2,15 @@
 
 All notable project changes are recorded chronologically below.
 
+## [2026-12-16] — Public Vehicle QR Page Redesign
+- Redesigned `ParkingTemplate.tsx` (mobile-first header with number plate, consistent contact buttons, owner note, Syncura parking tag offer and compact footer). Call, WhatsApp, Emergency and Share behaviour unchanged.
+- Added `src/lib/brand.ts` for the official Syncura website and contact link; set to `https://syncurasolution.com` and the Syncura WhatsApp number (an empty value hides the button or link).
+- Parking pages no longer show the generic "Powered by Syncura Digital Card" footer (`CardRenderer.tsx`).
+
+## [2026-12-16] — Digital Parking Tag Redesign
+- Rebuilt the Car Sticker design to match the approved reference in a single SVG builder (`src/components/admin/carStickerSvg.ts`), now shared by the live preview, PNG export (`1958×2556`), SVG export and print (90 mm wide), replacing three separate drawings in `QrCodePanel.tsx`.
+- Car Sticker mode now shows "Print Tag" and an accurate download description. QR generation and encoded URLs are unchanged.
+
 ## [2026-12-15] — Full-Width Branded Hero & Side-by-Side Front/Back Card UI
 - Upgraded `VisitingCardSwitcher.tsx`, `cardTheme.ts`, `CardRenderer.tsx`, `ShopTemplate.tsx`, `PgTemplate.tsx`, `ProfessionalTemplate.tsx`, and `src/app/[slug]/page.tsx` to a full-width branded hero banner with side-by-side Front & Back visiting card presentation (`max-w-5xl` layout) and category-specific brand colors (`shop` crimson/amber, `pg` teal, `professional` navy).
 - Added subtle CSS-only `cardFadeUp` entrance animations (`src/app/globals.css`) with `prefers-reduced-motion` support and smooth hover elevation on visiting cards.

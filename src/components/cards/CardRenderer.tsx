@@ -1,3 +1,4 @@
+import { ParkingTemplate } from "@/components/cards/ParkingTemplate";
 import { PgTemplate } from "@/components/cards/PgTemplate";
 import { ProfessionalTemplate } from "@/components/cards/ProfessionalTemplate";
 import { ShopTemplate } from "@/components/cards/ShopTemplate";
@@ -34,6 +35,12 @@ export function CardRenderer({
           slug={slug}
           profile={profile}
           media={media}
+          isPreview={isPreview}
+        />
+      ) : templateKey === "parking" ? (
+        <ParkingTemplate
+          slug={slug}
+          profile={profile}
           isPreview={isPreview}
         />
       ) : (

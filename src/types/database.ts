@@ -4,7 +4,7 @@ export type MediaType = "logo" | "cover" | "gallery" | "product";
 
 export type BusinessCategory = "shop" | "pg" | "professional" | string;
 
-export type TemplateKey = "professional" | "shop" | "pg";
+export type TemplateKey = "professional" | "shop" | "pg" | "parking";
 
 export type CardThemeColor =
   | "default"
@@ -61,6 +61,11 @@ export interface CardProfileData {
   weekly_menu?: PgWeeklyMenuItem[];
   accommodation_details?: string;
   rules?: string;
+  // Parking / Vehicle QR-specific
+  vehicle_number?: string;
+  vehicle_model?: string;
+  emergency_phone?: string;
+  parking_note?: string;
 }
 
 export interface AdminUser {

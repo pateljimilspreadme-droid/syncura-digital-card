@@ -5,12 +5,14 @@ export const BUSINESS_CATEGORIES = [
   { value: "shop", label: "Shop / Retail" },
   { value: "pg", label: "PG / Accommodation" },
   { value: "professional", label: "Professional / Service" },
+  { value: "parking", label: "Vehicle / Car Parking QR" },
 ] as const;
 
 export const TEMPLATE_KEYS = [
   { value: "professional", label: "Professional Business" },
   { value: "shop", label: "Shop / Retail Business" },
   { value: "pg", label: "Accommodation / PG Business" },
+  { value: "parking", label: "Car Parking QR Sticker" },
 ] as const;
 
 export const THEME_COLORS = [
@@ -112,7 +114,9 @@ export const customerWithCardSchema = z.object({
       SLUG_REGEX,
       "Slug must contain only lowercase letters, numbers, and single hyphens."
     ),
-  template_key: z.enum(["professional", "shop", "pg"]).default("professional"),
+  template_key: z
+    .enum(["professional", "shop", "pg", "parking"])
+    .default("professional"),
   theme_color: z
     .enum(["default", "crimson", "navy", "teal", "emerald", "amber"])
     .optional()
@@ -141,6 +145,10 @@ export const customerWithCardSchema = z.object({
   weekly_menu: z.array(pgWeeklyMenuSchema).optional().default([]),
   accommodation_details: z.string().trim().optional().default(""),
   rules: z.string().trim().optional().default(""),
+  vehicle_number: z.string().trim().optional().default(""),
+  vehicle_model: z.string().trim().optional().default(""),
+  emergency_phone: z.string().trim().optional().default(""),
+  parking_note: z.string().trim().optional().default(""),
 });
 
 export type CustomerWithCardInput = z.infer<typeof customerWithCardSchema>;
@@ -184,6 +192,11 @@ export function buildProfileData(input: CustomerWithCardInput): CardProfileData 
       data.accommodation_details = input.accommodation_details;
     }
     if (input.rules) data.rules = input.rules;
+  } else if (input.business_category === "parking") {
+    if (input.vehicle_number) data.vehicle_number = input.vehicle_number;
+    if (input.vehicle_model) data.vehicle_model = input.vehicle_model;
+    if (input.emergency_phone) data.emergency_phone = input.emergency_phone;
+    if (input.parking_note) data.parking_note = input.parking_note;
   }
 
   return data;

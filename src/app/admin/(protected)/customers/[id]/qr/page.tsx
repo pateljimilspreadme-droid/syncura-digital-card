@@ -129,6 +129,8 @@ async function QrContent({ params }: CustomerQrPageProps) {
         categoryLabel={theme.categoryLabel}
         tagline={profile.tagline ?? ""}
         brandHex={brandHex}
+        templateKey={card.template_key}
+        vehicleNumber={profile.vehicle_number ?? ""}
         slug={card.slug}
         status={card.status}
         publicUrl={publicUrl}

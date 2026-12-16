@@ -93,6 +93,7 @@ const CATEGORY_META: Record<
   shop: { label: "Shop & Retail", defaultColor: "navy" },
   pg: { label: "PG & Accommodation", defaultColor: "teal" },
   professional: { label: "Business Profile", defaultColor: "navy" },
+  parking: { label: "Smart Vehicle QR", defaultColor: "navy" },
 };
 
 export function getCardTheme(
@@ -100,7 +101,11 @@ export function getCardTheme(
   themeColor?: CardThemeColor
 ): CardTheme {
   const key: TemplateKey =
-    templateKey === "shop" || templateKey === "pg" ? templateKey : "professional";
+    templateKey === "shop" ||
+    templateKey === "pg" ||
+    templateKey === "parking"
+      ? templateKey
+      : "professional";
   const meta = CATEGORY_META[key];
   const colorKey =
     themeColor && themeColor !== "default" && PALETTES[themeColor]

@@ -45,7 +45,9 @@ async function EditCustomerContent({ params }: EditCustomerPageProps) {
   }
 
   const templateKey: TemplateKey =
-    card.template_key === "shop" || card.template_key === "pg"
+    card.template_key === "shop" ||
+    card.template_key === "pg" ||
+    card.template_key === "parking"
       ? card.template_key
       : "professional";
 

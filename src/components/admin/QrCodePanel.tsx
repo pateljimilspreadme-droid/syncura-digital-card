@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   AlertTriangle,
+  Car,
   Check,
   Copy,
   Download,
@@ -20,6 +21,8 @@ interface QrCodePanelProps {
   categoryLabel: string;
   tagline: string;
   brandHex: string;
+  templateKey?: string;
+  vehicleNumber?: string;
   slug: string;
   status: CardStatus;
   publicUrl: string;
@@ -31,6 +34,7 @@ const CALLOUT_PRESETS = [
   "Scan to View Digital Card",
   "Scan for Menu & Prices",
   "Scan for Contact & Directions",
+  "Scan to Contact Vehicle Owner",
 ] as const;
 
 function escapeXml(value: string): string {
@@ -215,6 +219,8 @@ export function QrCodePanel({
   categoryLabel,
   tagline,
   brandHex,
+  templateKey = "shop",
+  vehicleNumber = "",
   slug,
   status,
   publicUrl,
@@ -222,9 +228,20 @@ export function QrCodePanel({
   svgMarkup,
 }: QrCodePanelProps) {
   const [copied, setCopied] = useState(false);
-  const [cardMode, setCardMode] = useState<"standee" | "qr_only">("standee");
-  const [scanText, setScanText] = useState<string>(CALLOUT_PRESETS[0]);
+  const [cardMode, setCardMode] = useState<
+    "standee" | "car_sticker" | "qr_only"
+  >(templateKey === "parking" ? "car_sticker" : "standee");
+  const [scanText, setScanText] = useState<string>(
+    templateKey === "parking"
+      ? "Scan to Contact Vehicle Owner"
+      : CALLOUT_PRESETS[0]
+  );
   const [downloadingPng, setDownloadingPng] = useState(false);
+
+  const isCarSticker = cardMode === "car_sticker";
+  const effectiveHex = isCarSticker ? "#0B3566" : brandHex;
+  const effectiveTitle = isCarSticker ? "SYNCURA SOLUTIONS" : businessName;
+  const effectiveCategory = isCarSticker ? "SMART VEHICLE QR" : categoryLabel;
 
   async function handleDownloadPng() {
     setDownloadingPng(true);
@@ -233,17 +250,24 @@ export function QrCodePanel({
         cardMode === "qr_only"
           ? pngDataUrl
           : await renderBrandedPngDataUrl({
-              businessName,
-              categoryLabel,
-              brandHex,
-              publicUrl,
+              businessName: effectiveTitle,
+              categoryLabel: effectiveCategory,
+              brandHex: effectiveHex,
+              publicUrl:
+                isCarSticker && vehicleNumber
+                  ? `${vehicleNumber} · ${publicUrl}`
+                  : publicUrl,
               scanText: scanText.trim() || CALLOUT_PRESETS[0],
               qrPngDataUrl: pngDataUrl,
             });
       const link = document.createElement("a");
       link.href = href;
       link.download =
-        cardMode === "qr_only" ? `${slug}-qr-only.png` : `${slug}-qr.png`;
+        cardMode === "qr_only"
+          ? `${slug}-qr-only.png`
+          : isCarSticker
+            ? `${slug}-syncura-sticker.png`
+            : `${slug}-qr.png`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -257,10 +281,13 @@ export function QrCodePanel({
       cardMode === "qr_only"
         ? svgMarkup
         : buildBrandedSvg({
-            businessName,
-            categoryLabel,
-            brandHex,
-            publicUrl,
+            businessName: effectiveTitle,
+            categoryLabel: effectiveCategory,
+            brandHex: effectiveHex,
+            publicUrl:
+              isCarSticker && vehicleNumber
+                ? `${vehicleNumber} · ${publicUrl}`
+                : publicUrl,
             scanText: scanText.trim() || CALLOUT_PRESETS[0],
             svgMarkup,
           });
@@ -271,7 +298,11 @@ export function QrCodePanel({
     const link = document.createElement("a");
     link.href = objectUrl;
     link.download =
-      cardMode === "qr_only" ? `${slug}-qr-only.svg` : `${slug}-qr.svg`;
+      cardMode === "qr_only"
+        ? `${slug}-qr-only.svg`
+        : isCarSticker
+          ? `${slug}-syncura-sticker.svg`
+          : `${slug}-qr.svg`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -353,7 +384,52 @@ export function QrCodePanel({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Left: Live Printable QR Card Preview */}
         <div className="lg:col-span-6">
-          {cardMode === "standee" ? (
+          {cardMode === "car_sticker" ? (
+            <div className="mx-auto max-w-md overflow-hidden rounded-2xl border-2 border-[#0B3566] bg-white shadow-sm print:shadow-none">
+              <div className="bg-[#0B3566] px-6 py-5 text-center text-white">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-500/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-amber-200">
+                  <Car className="h-3 w-3" />
+                  <span>Smart Vehicle QR</span>
+                </div>
+                <h2 className="mt-2 text-2xl font-extrabold tracking-wide text-white">
+                  SYNCURA SOLUTIONS
+                </h2>
+                <p className="mt-0.5 text-[11px] text-blue-100">
+                  Wrong Parking? · Emergency? · Need Car Moved?
+                </p>
+              </div>
+              <div className="h-1.5 w-full bg-amber-500" />
+
+              <div className="p-6 text-center sm:p-7">
+                <div className="inline-block rounded-2xl border-2 border-slate-200 bg-white p-3.5 shadow-xs">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={pngDataUrl}
+                    alt={`Syncura Smart Vehicle QR for ${businessName}`}
+                    width={256}
+                    height={256}
+                    className="h-56 w-56 sm:h-64 sm:w-64"
+                  />
+                </div>
+
+                <p className="mt-4 text-sm font-bold text-slate-900">
+                  {scanText.trim() || "Scan to Contact Vehicle Owner"}
+                </p>
+                {vehicleNumber && (
+                  <p className="mt-1.5 inline-block rounded border border-slate-300 bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-800">
+                    {vehicleNumber}
+                  </p>
+                )}
+                <p className="mt-1.5 break-all font-mono text-[11px] text-slate-500">
+                  {publicUrl}
+                </p>
+
+                <div className="mt-5 border-t border-slate-100 pt-3.5 text-[11px] font-semibold tracking-wide text-[#0B3566]">
+                  SYNCURA SOLUTIONS · DIGITAL PARKING TAG
+                </div>
+              </div>
+            </div>
+          ) : cardMode === "standee" ? (
             <div className="mx-auto max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm print:border-slate-300 print:shadow-none">
               <div
                 style={{ backgroundColor: brandHex }}
@@ -427,23 +503,38 @@ export function QrCodePanel({
               <span className="text-xs text-slate-400">Live preview</span>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-slate-200 bg-slate-50 p-1">
+            <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-lg border border-slate-200 bg-slate-50 p-1">
               <button
                 type="button"
                 onClick={() => setCardMode("standee")}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex items-center justify-center gap-1 rounded-md px-2 py-2 text-xs font-semibold transition-colors ${
                   cardMode === "standee"
                     ? "bg-slate-900 text-white"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <QrCode className="h-3.5 w-3.5" />
-                <span>Branded Card</span>
+                <span>Standee</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCardMode("car_sticker");
+                  setScanText("Scan to Contact Vehicle Owner");
+                }}
+                className={`inline-flex items-center justify-center gap-1 rounded-md px-2 py-2 text-xs font-semibold transition-colors ${
+                  cardMode === "car_sticker"
+                    ? "bg-[#0B3566] text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Car className="h-3.5 w-3.5" />
+                <span>Car Sticker</span>
               </button>
               <button
                 type="button"
                 onClick={() => setCardMode("qr_only")}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex items-center justify-center gap-1 rounded-md px-2 py-2 text-xs font-semibold transition-colors ${
                   cardMode === "qr_only"
                     ? "bg-slate-900 text-white"
                     : "text-slate-600 hover:text-slate-900"
@@ -453,7 +544,7 @@ export function QrCodePanel({
               </button>
             </div>
 
-            {cardMode === "standee" && (
+            {cardMode !== "qr_only" && (
               <div className="mt-4 space-y-2.5">
                 <label
                   htmlFor="qr-callout"

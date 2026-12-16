@@ -130,6 +130,14 @@ export function CustomerForm({
   );
   const [rules, setRules] = useState(pd.rules ?? "");
 
+  // Parking / Vehicle QR fields
+  const [vehicleNumber, setVehicleNumber] = useState(pd.vehicle_number ?? "");
+  const [vehicleModel, setVehicleModel] = useState(pd.vehicle_model ?? "");
+  const [emergencyPhone, setEmergencyPhone] = useState(
+    pd.emergency_phone ?? ""
+  );
+  const [parkingNote, setParkingNote] = useState(pd.parking_note ?? "");
+
   // Card setup
   const [slug, setSlug] = useState(initialValues?.slug ?? "");
   const [slugEditedManually, setSlugEditedManually] = useState(
@@ -159,7 +167,11 @@ export function CustomerForm({
   function handleCategoryChange(nextCategory: string) {
     setBusinessCategory(nextCategory);
     if (mode === "create") {
-      if (nextCategory === "shop" || nextCategory === "pg") {
+      if (
+        nextCategory === "shop" ||
+        nextCategory === "pg" ||
+        nextCategory === "parking"
+      ) {
         setTemplateKey(nextCategory);
       } else {
         setTemplateKey("professional");
@@ -254,6 +266,10 @@ export function CustomerForm({
         })),
       accommodation_details: accommodationDetails,
       rules,
+      vehicle_number: vehicleNumber,
+      vehicle_model: vehicleModel,
+      emergency_phone: emergencyPhone,
+      parking_note: parkingNote,
     };
 
     startTransition(async () => {
@@ -958,7 +974,75 @@ export function CustomerForm({
           </div>
         )}
 
-        {businessCategory !== "shop" && businessCategory !== "pg" && (
+        {businessCategory === "parking" && (
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="vehicle_number" className={labelClass}>
+                Vehicle Number Plate
+              </label>
+              <input
+                id="vehicle_number"
+                type="text"
+                disabled={isPending}
+                value={vehicleNumber}
+                onChange={(e) =>
+                  setVehicleNumber(e.target.value.toUpperCase())
+                }
+                placeholder="GJ-18-AB-1234"
+                className={`${inputClass} font-mono uppercase`}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="vehicle_model" className={labelClass}>
+                Vehicle Model & Color (Optional)
+              </label>
+              <input
+                id="vehicle_model"
+                type="text"
+                disabled={isPending}
+                value={vehicleModel}
+                onChange={(e) => setVehicleModel(e.target.value)}
+                placeholder="White Swift / Sedan"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="emergency_phone" className={labelClass}>
+                Emergency Contact Number (Optional)
+              </label>
+              <input
+                id="emergency_phone"
+                type="tel"
+                disabled={isPending}
+                value={emergencyPhone}
+                onChange={(e) => setEmergencyPhone(e.target.value)}
+                placeholder="+91 98765 43210"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="parking_note" className={labelClass}>
+                Parking Note (Optional)
+              </label>
+              <input
+                id="parking_note"
+                type="text"
+                disabled={isPending}
+                value={parkingNote}
+                onChange={(e) => setParkingNote(e.target.value)}
+                placeholder="Parked nearby. Call or WhatsApp if you need the car moved."
+                className={inputClass}
+              />
+            </div>
+          </div>
+        )}
+
+        {businessCategory !== "shop" &&
+          businessCategory !== "pg" &&
+          businessCategory !== "parking" && (
           <p className="mt-2 text-xs text-slate-500">
             Professional / Service profiles use the standard business showcase,
             contact, location, and social media sections above.

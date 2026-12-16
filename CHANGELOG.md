@@ -9,6 +9,7 @@ All notable project changes are recorded chronologically below.
 - Added category-wise product & price grouping in `ShopTemplate.tsx` for grocery/kirana and multi-category shops.
 - Added per-card `theme_color` selector (`navy`, `teal`, `emerald`, `amber`, `crimson`) so each business uses its own brand color instead of one fixed color.
 - Added PG **Weekly Food Menu** (Monday–Sunday Breakfast/Lunch/Dinner) in `PgTemplate.tsx`, `CustomerForm.tsx`, and Zod validation.
+- Applied official **Syncura Solutions** brand palette (Graphite `#0B0D0E` / `#0E1113` + Signal Teal `#0B7A72` / `#3DD6C8`) to `ParkingTemplate.tsx` and the Car Sticker QR PNG/SVG exports in `QrCodePanel.tsx`.
 - Added **Vehicle / Car Parking QR** (`parking`) category, `ParkingTemplate.tsx` (privacy-safe Call, pre-filled WhatsApp parking alert, Emergency Contact), and `Car Sticker` QR mode with consistent **Syncura Solutions · Smart Vehicle QR** branding in `QrCodePanel.tsx`.
 - Upgraded QR Code page (`QrCodePanel.tsx`, `customers/[id]/qr/page.tsx`) to an interactive 2-column QR Studio with Branded Standee vs QR Only mode, live callout text customization, and print-ready branded PNG (`1080×1380`) & SVG downloads containing business name, branding, instruction, and URL.
 - Added `supabase/migrations/0005_service_role_grants.sql` for `service_role` table privileges.

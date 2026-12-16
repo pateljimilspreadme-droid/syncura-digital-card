@@ -79,12 +79,22 @@ function buildBrandedSvg(params: {
   businessName: string;
   categoryLabel: string;
   brandHex: string;
+  accentHex?: string;
+  eyebrowHex?: string;
   publicUrl: string;
   scanText: string;
   svgMarkup: string;
 }): string {
-  const { businessName, categoryLabel, brandHex, publicUrl, scanText, svgMarkup } =
-    params;
+  const {
+    businessName,
+    categoryLabel,
+    brandHex,
+    accentHex = brandHex,
+    eyebrowHex = "#e2e8f0",
+    publicUrl,
+    scanText,
+    svgMarkup,
+  } = params;
   const { viewBox, inner } = extractInnerSvgContent(svgMarkup);
   const nameLines = wrapLines(businessName, 24);
   const urlLines = wrapLines(publicUrl, 48);
@@ -99,25 +109,26 @@ function buildBrandedSvg(params: {
   const urlSvg = urlLines
     .map(
       (line, idx) =>
-        `<text x="540" y="${1165 + idx * 32}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" fill="#475569">${escapeXml(line)}</text>`
+        `<text x="540" y="${1165 + idx * 32}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" fill="#5F696D">${escapeXml(line)}</text>`
     )
     .join("");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1380" viewBox="0 0 1080 1380">
   <rect width="1080" height="1380" rx="40" fill="#ffffff"/>
-  <rect x="1" y="1" width="1078" height="1378" rx="39" fill="none" stroke="#e2e8f0" stroke-width="2"/>
-  <path d="M0 40 C0 18 18 0 40 0 L1040 0 C1062 0 1080 18 1080 40 L1080 310 L0 310 Z" fill="${escapeXml(brandHex)}"/>
-  <text x="540" y="88" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="600" letter-spacing="3" fill="#e2e8f0">SYNCURA DIGITAL CARD · ${escapeXml(categoryLabel.toUpperCase())}</text>
+  <rect x="1" y="1" width="1078" height="1378" rx="39" fill="none" stroke="#CDD3D5" stroke-width="2"/>
+  <path d="M0 40 C0 18 18 0 40 0 L1040 0 C1062 0 1080 18 1080 40 L1080 302 L0 302 Z" fill="${escapeXml(brandHex)}"/>
+  <rect x="0" y="302" width="1080" height="10" fill="${escapeXml(accentHex)}"/>
+  <text x="540" y="88" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="700" letter-spacing="3" fill="${escapeXml(eyebrowHex)}">SYNCURA DIGITAL CARD · ${escapeXml(categoryLabel.toUpperCase())}</text>
   ${nameSvg}
-  <rect x="190" y="380" width="700" height="700" rx="28" fill="#ffffff" stroke="#e2e8f0" stroke-width="3"/>
+  <rect x="190" y="380" width="700" height="700" rx="28" fill="#ffffff" stroke="#E3E7E8" stroke-width="3"/>
   <svg x="225" y="415" width="630" height="630" viewBox="${escapeXml(viewBox)}">
     ${inner}
   </svg>
-  <text x="540" y="1120" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="32" font-weight="700" fill="#0f172a">${escapeXml(scanText)}</text>
+  <text x="540" y="1120" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="32" font-weight="700" fill="#0E1113">${escapeXml(scanText)}</text>
   ${urlSvg}
-  <line x1="120" y1="1265" x2="960" y2="1265" stroke="#e2e8f0" stroke-width="2"/>
-  <text x="540" y="1318" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="500" fill="#94a3b8">Powered by Syncura Solutions</text>
+  <line x1="120" y1="1265" x2="960" y2="1265" stroke="#E3E7E8" stroke-width="2"/>
+  <text x="540" y="1318" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="20" font-weight="600" fill="#0B7A72">Powered by Syncura Solutions</text>
 </svg>`;
 }
 
@@ -125,12 +136,22 @@ async function renderBrandedPngDataUrl(params: {
   businessName: string;
   categoryLabel: string;
   brandHex: string;
+  accentHex?: string;
+  eyebrowHex?: string;
   publicUrl: string;
   scanText: string;
   qrPngDataUrl: string;
 }): Promise<string> {
-  const { businessName, categoryLabel, brandHex, publicUrl, scanText, qrPngDataUrl } =
-    params;
+  const {
+    businessName,
+    categoryLabel,
+    brandHex,
+    accentHex = brandHex,
+    eyebrowHex = "rgba(255,255,255,0.82)",
+    publicUrl,
+    scanText,
+    qrPngDataUrl,
+  } = params;
 
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
@@ -147,12 +168,16 @@ async function renderBrandedPngDataUrl(params: {
   // Branded top header
   ctx.fillStyle = brandHex;
   ctx.beginPath();
-  ctx.roundRect(0, 0, 1080, 310, [40, 40, 0, 0]);
+  ctx.roundRect(0, 0, 1080, 302, [40, 40, 0, 0]);
   ctx.fill();
 
+  // Accent stripe
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(0, 302, 1080, 10);
+
   // Header micro label
-  ctx.fillStyle = "rgba(255,255,255,0.82)";
-  ctx.font = "600 20px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillStyle = eyebrowHex;
+  ctx.font = "700 20px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(
     `SYNCURA DIGITAL CARD  ·  ${categoryLabel.toUpperCase()}`,
@@ -170,7 +195,7 @@ async function renderBrandedPngDataUrl(params: {
 
   // QR Frame
   ctx.fillStyle = "#ffffff";
-  ctx.strokeStyle = "#e2e8f0";
+  ctx.strokeStyle = "#E3E7E8";
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.roundRect(190, 380, 700, 700, 28);
@@ -187,12 +212,12 @@ async function renderBrandedPngDataUrl(params: {
   ctx.drawImage(qrImg, 225, 415, 630, 630);
 
   // Instruction text
-  ctx.fillStyle = "#0f172a";
+  ctx.fillStyle = "#0E1113";
   ctx.font = "700 32px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText(scanText, 540, 1122);
 
   // Public URL
-  ctx.fillStyle = "#475569";
+  ctx.fillStyle = "#5F696D";
   ctx.font = "500 22px ui-monospace, SFMono-Regular, Menlo, monospace";
   const urlLines = wrapLines(publicUrl, 48);
   urlLines.forEach((line, idx) => {
@@ -200,15 +225,15 @@ async function renderBrandedPngDataUrl(params: {
   });
 
   // Footer divider & attribution
-  ctx.strokeStyle = "#e2e8f0";
+  ctx.strokeStyle = "#E3E7E8";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(120, 1265);
   ctx.lineTo(960, 1265);
   ctx.stroke();
 
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "500 20px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillStyle = "#0B7A72";
+  ctx.font = "600 20px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText("Powered by Syncura Solutions", 540, 1318);
 
   return canvas.toDataURL("image/png");
@@ -239,7 +264,9 @@ export function QrCodePanel({
   const [downloadingPng, setDownloadingPng] = useState(false);
 
   const isCarSticker = cardMode === "car_sticker";
-  const effectiveHex = isCarSticker ? "#0B3566" : brandHex;
+  const effectiveHex = isCarSticker ? "#0B0D0E" : brandHex;
+  const effectiveAccentHex = isCarSticker ? "#0B7A72" : brandHex;
+  const effectiveEyebrowHex = isCarSticker ? "#3DD6C8" : "#e2e8f0";
   const effectiveTitle = isCarSticker ? "SYNCURA SOLUTIONS" : businessName;
   const effectiveCategory = isCarSticker ? "SMART VEHICLE QR" : categoryLabel;
 
@@ -253,6 +280,8 @@ export function QrCodePanel({
               businessName: effectiveTitle,
               categoryLabel: effectiveCategory,
               brandHex: effectiveHex,
+              accentHex: effectiveAccentHex,
+              eyebrowHex: effectiveEyebrowHex,
               publicUrl:
                 isCarSticker && vehicleNumber
                   ? `${vehicleNumber} · ${publicUrl}`
@@ -284,6 +313,8 @@ export function QrCodePanel({
             businessName: effectiveTitle,
             categoryLabel: effectiveCategory,
             brandHex: effectiveHex,
+            accentHex: effectiveAccentHex,
+            eyebrowHex: effectiveEyebrowHex,
             publicUrl:
               isCarSticker && vehicleNumber
                 ? `${vehicleNumber} · ${publicUrl}`
@@ -385,23 +416,23 @@ export function QrCodePanel({
         {/* Left: Live Printable QR Card Preview */}
         <div className="lg:col-span-6">
           {cardMode === "car_sticker" ? (
-            <div className="mx-auto max-w-md overflow-hidden rounded-2xl border-2 border-[#0B3566] bg-white shadow-sm print:shadow-none">
-              <div className="bg-[#0B3566] px-6 py-5 text-center text-white">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-500/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-amber-200">
+            <div className="mx-auto max-w-md overflow-hidden rounded-2xl border-2 border-[#0E1113] bg-white shadow-sm print:shadow-none">
+              <div className="bg-[#0B0D0E] px-6 py-5 text-center text-white">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#0E9488]/40 bg-[#0B7A72]/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#3DD6C8]">
                   <Car className="h-3 w-3" />
                   <span>Smart Vehicle QR</span>
                 </div>
                 <h2 className="mt-2 text-2xl font-extrabold tracking-wide text-white">
                   SYNCURA SOLUTIONS
                 </h2>
-                <p className="mt-0.5 text-[11px] text-blue-100">
+                <p className="mt-0.5 text-[11px] text-[#CDD3D5]">
                   Wrong Parking? · Emergency? · Need Car Moved?
                 </p>
               </div>
-              <div className="h-1.5 w-full bg-amber-500" />
+              <div className="h-1.5 w-full bg-[#0B7A72]" />
 
               <div className="p-6 text-center sm:p-7">
-                <div className="inline-block rounded-2xl border-2 border-slate-200 bg-white p-3.5 shadow-xs">
+                <div className="inline-block rounded-2xl border-2 border-[#E3E7E8] bg-white p-3.5 shadow-xs">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={pngDataUrl}
@@ -412,19 +443,19 @@ export function QrCodePanel({
                   />
                 </div>
 
-                <p className="mt-4 text-sm font-bold text-slate-900">
+                <p className="mt-4 text-sm font-bold text-[#0E1113]">
                   {scanText.trim() || "Scan to Contact Vehicle Owner"}
                 </p>
                 {vehicleNumber && (
-                  <p className="mt-1.5 inline-block rounded border border-slate-300 bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-800">
+                  <p className="mt-1.5 inline-block rounded border border-[#CDD3D5] bg-[#F5F7F7] px-2.5 py-0.5 font-mono text-xs font-bold text-[#0E1113]">
                     {vehicleNumber}
                   </p>
                 )}
-                <p className="mt-1.5 break-all font-mono text-[11px] text-slate-500">
+                <p className="mt-1.5 break-all font-mono text-[11px] text-[#5F696D]">
                   {publicUrl}
                 </p>
 
-                <div className="mt-5 border-t border-slate-100 pt-3.5 text-[11px] font-semibold tracking-wide text-[#0B3566]">
+                <div className="mt-5 border-t border-[#E3E7E8] pt-3.5 text-[11px] font-semibold tracking-wide text-[#0B7A72]">
                   SYNCURA SOLUTIONS · DIGITAL PARKING TAG
                 </div>
               </div>
@@ -524,7 +555,7 @@ export function QrCodePanel({
                 }}
                 className={`inline-flex items-center justify-center gap-1 rounded-md px-2 py-2 text-xs font-semibold transition-colors ${
                   cardMode === "car_sticker"
-                    ? "bg-[#0B3566] text-white"
+                    ? "bg-[#0B7A72] text-white"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >

@@ -12,6 +12,7 @@ import {
   Printer,
   QrCode,
   Share2,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import type { CardStatus } from "@/types/database";
@@ -73,6 +74,249 @@ function extractInnerSvgContent(svgMarkup: string): {
     .replace(/^[\s\S]*?<svg[^>]*>/i, "")
     .replace(/<\/svg>\s*$/i, "");
   return { viewBox, inner };
+}
+
+async function fetchLogoAsDataUrl(): Promise<string | null> {
+  try {
+    const res = await fetch("/syncura-logo.png");
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(String(reader.result));
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
+function buildCarStickerSvg(params: {
+  vehicleNumber: string;
+  scanText: string;
+  svgMarkup: string;
+  logoDataUrl: string | null;
+}): string {
+  const { vehicleNumber, scanText, svgMarkup, logoDataUrl } = params;
+  const { viewBox, inner } = extractInnerSvgContent(svgMarkup);
+
+  const logoSvg = logoDataUrl
+    ? `<image href="${escapeXml(logoDataUrl)}" x="302" y="54" width="84" height="84" />`
+    : "";
+
+  const vehiclePill = vehicleNumber
+    ? `<rect x="330" y="1095" width="420" height="84" rx="42" fill="#E3F7F5" stroke="#CDD3D5" stroke-width="2"/>
+       <text x="540" y="1127" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="600" fill="#5F696D">Vehicle Owner ID</text>
+       <text x="540" y="1162" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="28" font-weight="800" fill="#0E1113">${escapeXml(vehicleNumber)}</text>`
+    : "";
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1380" viewBox="0 0 1080 1380">
+  <rect width="1080" height="1380" rx="40" fill="#ffffff"/>
+  <path d="M900 0 L1040 0 C1062 0 1080 18 1080 40 L1080 180 C1020 120 960 65 900 0 Z" fill="#0B7A72" opacity="0.14"/>
+  <path d="M950 0 L1040 0 C1062 0 1080 18 1080 40 L1080 120 C1035 75 995 35 950 0 Z" fill="#0B0D0E"/>
+  ${logoSvg}
+  <line x1="412" y1="60" x2="412" y2="132" stroke="#CDD3D5" stroke-width="2"/>
+  <text x="438" y="96" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="44" font-weight="800" letter-spacing="1" fill="#0E1113">SYNCURA</text>
+  <text x="440" y="130" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="700" letter-spacing="8" fill="#0B7A72">SOLUTIONS</text>
+  <line x1="90" y1="192" x2="365" y2="192" stroke="#CDD3D5" stroke-width="2"/>
+  <rect x="380" y="168" width="320" height="48" rx="24" fill="#ffffff" stroke="#0B7A72" stroke-width="2"/>
+  <text x="540" y="199" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="19" font-weight="700" letter-spacing="1.5" fill="#075F58">SMART VEHICLE QR</text>
+  <line x1="715" y1="192" x2="990" y2="192" stroke="#CDD3D5" stroke-width="2"/>
+  <text x="540" y="276" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="36" font-weight="800" fill="#0E1113">${escapeXml(scanText)}</text>
+  <text x="540" y="320" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="500" fill="#3E474B">Wrong Parking?  ·  Emergency?  ·  Need Car Moved?</text>
+  <path d="M165 445 L165 405 Q165 390 180 390 L220 390" fill="none" stroke="#3DD6C8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M915 445 L915 405 Q915 390 900 390 L860 390" fill="none" stroke="#3DD6C8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M165 965 L165 1005 Q165 1020 180 1020 L220 1020" fill="none" stroke="#3DD6C8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M915 965 L915 1005 Q915 1020 900 1020 L860 1020" fill="none" stroke="#3DD6C8" stroke-width="5" stroke-linecap="round"/>
+  <rect x="220" y="375" width="640" height="640" rx="30" fill="#ffffff" stroke="#0B7A72" stroke-width="4"/>
+  <svg x="255" y="410" width="570" height="570" viewBox="${escapeXml(viewBox)}">
+    ${inner}
+  </svg>
+  ${vehiclePill}
+  <path d="M0 1235 Q540 1190 1080 1235 L1080 1340 C1080 1362 1062 1380 1040 1380 L40 1380 C18 1380 0 1362 0 1340 Z" fill="#0B0D0E"/>
+  <text x="540" y="1292" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="800" letter-spacing="2">
+    <tspan fill="#ffffff">SYNCURA </tspan><tspan fill="#3DD6C8">SOLUTIONS</tspan>
+  </text>
+  <text x="540" y="1334" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="600" letter-spacing="4" fill="#CDD3D5">DIGITAL PARKING TAG</text>
+  <rect x="1" y="1" width="1078" height="1378" rx="39" fill="none" stroke="#CDD3D5" stroke-width="2"/>
+</svg>`;
+}
+
+async function renderCarStickerPngDataUrl(params: {
+  vehicleNumber: string;
+  scanText: string;
+  qrPngDataUrl: string;
+}): Promise<string> {
+  const { vehicleNumber, scanText, qrPngDataUrl } = params;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1380;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return qrPngDataUrl;
+
+  // White card base
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 1080, 1380, 40);
+  ctx.fill();
+
+  // Top-right corner accent
+  ctx.fillStyle = "rgba(11, 122, 114, 0.14)";
+  ctx.beginPath();
+  ctx.moveTo(890, 0);
+  ctx.lineTo(1080, 0);
+  ctx.lineTo(1080, 190);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#0B0D0E";
+  ctx.beginPath();
+  ctx.moveTo(955, 0);
+  ctx.lineTo(1080, 0);
+  ctx.lineTo(1080, 125);
+  ctx.closePath();
+  ctx.fill();
+
+  // Official Syncura Logo
+  try {
+    const logoImg = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new window.Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = "/syncura-logo.png";
+    });
+    ctx.drawImage(logoImg, 302, 54, 84, 84);
+  } catch {
+    // Continue if logo fails to load
+  }
+
+  // Divider + Brand Lockup
+  ctx.strokeStyle = "#CDD3D5";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(412, 60);
+  ctx.lineTo(412, 132);
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#0E1113";
+  ctx.font = "800 44px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("SYNCURA", 438, 98);
+
+  ctx.fillStyle = "#0B7A72";
+  ctx.font = "700 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("S O L U T I O N S", 440, 130);
+
+  // SMART VEHICLE QR Pill
+  ctx.strokeStyle = "#CDD3D5";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(90, 192);
+  ctx.lineTo(365, 192);
+  ctx.moveTo(715, 192);
+  ctx.lineTo(990, 192);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#0B7A72";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(380, 168, 320, 48, 24);
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#075F58";
+  ctx.font = "700 18px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("SMART VEHICLE QR", 540, 199);
+
+  // Heading & Subtitle
+  ctx.fillStyle = "#0E1113";
+  ctx.font = "800 36px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(scanText, 540, 276);
+
+  ctx.fillStyle = "#3E474B";
+  ctx.font = "500 22px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("Wrong Parking?  ·  Emergency?  ·  Need Car Moved?", 540, 320);
+
+  // Viewfinder brackets
+  ctx.strokeStyle = "#3DD6C8";
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(165, 445);
+  ctx.lineTo(165, 395);
+  ctx.lineTo(215, 395);
+  ctx.moveTo(915, 445);
+  ctx.lineTo(915, 395);
+  ctx.lineTo(865, 395);
+  ctx.moveTo(165, 965);
+  ctx.lineTo(165, 1015);
+  ctx.lineTo(215, 1015);
+  ctx.moveTo(915, 965);
+  ctx.lineTo(915, 1015);
+  ctx.lineTo(865, 1015);
+  ctx.stroke();
+
+  // QR Frame
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = "#0B7A72";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(220, 375, 640, 640, 30);
+  ctx.fill();
+  ctx.stroke();
+
+  const qrImg = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new window.Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = qrPngDataUrl;
+  });
+  ctx.drawImage(qrImg, 255, 410, 570, 570);
+
+  // Vehicle Owner ID pill
+  if (vehicleNumber) {
+    ctx.fillStyle = "#E3F7F5";
+    ctx.strokeStyle = "#CDD3D5";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(330, 1095, 420, 84, 42);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#5F696D";
+    ctx.font = "600 16px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("Vehicle Owner ID", 540, 1127);
+
+    ctx.fillStyle = "#0E1113";
+    ctx.font = "800 28px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillText(vehicleNumber, 540, 1162);
+  }
+
+  // Graphite Dark curved footer
+  ctx.fillStyle = "#0B0D0E";
+  ctx.beginPath();
+  ctx.moveTo(0, 1235);
+  ctx.quadraticCurveTo(540, 1190, 1080, 1235);
+  ctx.lineTo(1080, 1340);
+  ctx.quadraticCurveTo(1080, 1380, 1040, 1380);
+  ctx.lineTo(40, 1380);
+  ctx.quadraticCurveTo(0, 1380, 0, 1340);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 28px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("SYNCURA SOLUTIONS", 540, 1292);
+
+  ctx.fillStyle = "#CDD3D5";
+  ctx.font = "600 16px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("D I G I T A L   P A R K I N G   T A G", 540, 1334);
+
+  return canvas.toDataURL("image/png");
 }
 
 function buildBrandedSvg(params: {
@@ -293,17 +537,23 @@ export function QrCodePanel({
       const href =
         cardMode === "qr_only"
           ? pngDataUrl
-          : await renderBrandedPngDataUrl({
-              businessName: effectiveTitle,
-              categoryLabel: effectiveCategory,
-              brandHex: effectiveHex,
-              accentHex: effectiveAccentHex,
-              eyebrowHex: effectiveEyebrowHex,
-              lightHeader: isCarSticker,
-              publicUrl: isCarSticker && vehicleNumber ? vehicleNumber : "",
-              scanText: scanText.trim() || CALLOUT_PRESETS[0],
-              qrPngDataUrl: pngDataUrl,
-            });
+          : isCarSticker
+            ? await renderCarStickerPngDataUrl({
+                vehicleNumber,
+                scanText: scanText.trim() || "Scan to Contact Vehicle Owner",
+                qrPngDataUrl: pngDataUrl,
+              })
+            : await renderBrandedPngDataUrl({
+                businessName: effectiveTitle,
+                categoryLabel: effectiveCategory,
+                brandHex: effectiveHex,
+                accentHex: effectiveAccentHex,
+                eyebrowHex: effectiveEyebrowHex,
+                lightHeader: false,
+                publicUrl: "",
+                scanText: scanText.trim() || CALLOUT_PRESETS[0],
+                qrPngDataUrl: pngDataUrl,
+              });
       const link = document.createElement("a");
       link.href = href;
       link.download =
@@ -320,21 +570,28 @@ export function QrCodePanel({
     }
   }
 
-  function handleDownloadSvg() {
+  async function handleDownloadSvg() {
     const svgContent =
       cardMode === "qr_only"
         ? svgMarkup
-        : buildBrandedSvg({
-            businessName: effectiveTitle,
-            categoryLabel: effectiveCategory,
-            brandHex: effectiveHex,
-            accentHex: effectiveAccentHex,
-            eyebrowHex: effectiveEyebrowHex,
-            lightHeader: isCarSticker,
-            publicUrl: isCarSticker && vehicleNumber ? vehicleNumber : "",
-            scanText: scanText.trim() || CALLOUT_PRESETS[0],
-            svgMarkup,
-          });
+        : isCarSticker
+          ? buildCarStickerSvg({
+              vehicleNumber,
+              scanText: scanText.trim() || "Scan to Contact Vehicle Owner",
+              svgMarkup,
+              logoDataUrl: await fetchLogoAsDataUrl(),
+            })
+          : buildBrandedSvg({
+              businessName: effectiveTitle,
+              categoryLabel: effectiveCategory,
+              brandHex: effectiveHex,
+              accentHex: effectiveAccentHex,
+              eyebrowHex: effectiveEyebrowHex,
+              lightHeader: false,
+              publicUrl: "",
+              scanText: scanText.trim() || CALLOUT_PRESETS[0],
+              svgMarkup,
+            });
     const blob = new Blob([svgContent], {
       type: "image/svg+xml;charset=utf-8",
     });
@@ -429,45 +686,93 @@ export function QrCodePanel({
         {/* Left: Live Printable QR Card Preview */}
         <div className="lg:col-span-6">
           {cardMode === "car_sticker" ? (
-            <div className="mx-auto max-w-md overflow-hidden rounded-2xl border border-[#CDD3D5] bg-white shadow-sm print:shadow-none">
-              <div className="h-2 w-full bg-[#0B7A72]" />
-              <div className="border-b border-[#E3E7E8] bg-[#F5F7F7] px-6 py-5 text-center">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#0E9488]/30 bg-[#E3F7F5] px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#0B7A72]">
-                  <Car className="h-3 w-3" />
-                  <span>Smart Vehicle QR</span>
+            <div className="relative mx-auto max-w-md overflow-hidden rounded-2xl border border-[#CDD3D5] bg-white shadow-sm print:shadow-none">
+              {/* Top-right geometric brand corner */}
+              <div className="pointer-events-none absolute top-0 right-0 h-16 w-16 bg-gradient-to-bl from-[#0B0D0E] via-[#0B0D0E]/90 to-transparent opacity-90 [clip-path:polygon(100%_0,0_0,100%_100%)]" />
+
+              <div className="px-6 pt-6 pb-4 text-center">
+                {/* Official Syncura Solutions Logo + Lockup */}
+                <div className="flex items-center justify-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/syncura-logo.png"
+                    alt="Syncura Solutions"
+                    width={42}
+                    height={42}
+                    className="h-10 w-10 rounded-xl shadow-xs"
+                  />
+                  <span className="h-8 w-px bg-[#CDD3D5]" />
+                  <div className="text-left leading-none">
+                    <p className="text-lg font-extrabold tracking-wide text-[#0E1113]">
+                      SYNCURA
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-bold tracking-[0.28em] text-[#0B7A72]">
+                      SOLUTIONS
+                    </p>
+                  </div>
                 </div>
-                <h2 className="mt-2.5 text-2xl font-extrabold tracking-wide text-[#0E1113]">
-                  SYNCURA SOLUTIONS
+
+                {/* Smart Vehicle QR Pill */}
+                <div className="mt-4 flex items-center gap-3">
+                  <span className="h-px flex-1 bg-[#E3E7E8]" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0B7A72]/50 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#075F58]">
+                    <Car className="h-3 w-3 text-[#0B7A72]" />
+                    <span>Smart Vehicle QR</span>
+                  </span>
+                  <span className="h-px flex-1 bg-[#E3E7E8]" />
+                </div>
+
+                <h2 className="mt-4 text-lg font-extrabold tracking-tight text-[#0E1113]">
+                  {scanText.trim() || "Scan to Contact Vehicle Owner"}
                 </h2>
-                <p className="mt-1 text-[11px] font-medium text-[#3E474B]">
+                <p className="mt-1 text-xs font-medium text-[#3E474B]">
                   Wrong Parking? · Emergency? · Need Car Moved?
                 </p>
               </div>
 
-              <div className="p-6 text-center sm:p-7">
-                <div className="inline-block rounded-2xl border border-[#CDD3D5] bg-white p-3.5 shadow-xs">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={pngDataUrl}
-                    alt={`Syncura Smart Vehicle QR for ${businessName}`}
-                    width={256}
-                    height={256}
-                    className="h-56 w-56 sm:h-64 sm:w-64"
-                  />
+              <div className="px-6 pb-6 text-center">
+                {/* Viewfinder brackets + QR frame */}
+                <div className="relative mx-auto inline-block p-3">
+                  <span className="pointer-events-none absolute top-0 left-0 h-4 w-4 rounded-tl-md border-t-2 border-l-2 border-[#3DD6C8]" />
+                  <span className="pointer-events-none absolute top-0 right-0 h-4 w-4 rounded-tr-md border-t-2 border-r-2 border-[#3DD6C8]" />
+                  <span className="pointer-events-none absolute bottom-0 left-0 h-4 w-4 rounded-bl-md border-b-2 border-l-2 border-[#3DD6C8]" />
+                  <span className="pointer-events-none absolute bottom-0 right-0 h-4 w-4 rounded-br-md border-b-2 border-r-2 border-[#3DD6C8]" />
+
+                  <div className="rounded-2xl border-2 border-[#0B7A72] bg-white p-3 shadow-xs">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={pngDataUrl}
+                      alt={`Syncura Smart Vehicle QR for ${businessName}`}
+                      width={240}
+                      height={240}
+                      className="h-52 w-52 sm:h-60 sm:w-60"
+                    />
+                  </div>
                 </div>
 
-                <p className="mt-4 text-sm font-bold text-[#0E1113]">
-                  {scanText.trim() || "Scan to Contact Vehicle Owner"}
-                </p>
                 {vehicleNumber && (
-                  <p className="mt-2 inline-block rounded border border-[#CDD3D5] bg-[#F5F7F7] px-3 py-0.5 font-mono text-xs font-bold text-[#0E1113]">
-                    {vehicleNumber}
-                  </p>
+                  <div className="mt-4 inline-flex items-center gap-2.5 rounded-full border border-[#CDD3D5] bg-[#E3F7F5] px-4 py-1.5">
+                    <ShieldCheck className="h-4 w-4 text-[#0B7A72]" />
+                    <div className="text-left leading-tight">
+                      <p className="text-[10px] font-semibold text-[#5F696D]">
+                        Vehicle Owner ID
+                      </p>
+                      <p className="font-mono text-sm font-bold text-[#0E1113]">
+                        {vehicleNumber}
+                      </p>
+                    </div>
+                  </div>
                 )}
+              </div>
 
-                <div className="mt-5 border-t border-[#E3E7E8] pt-3.5 text-[11px] font-semibold tracking-wide text-[#0B7A72]">
-                  SYNCURA SOLUTIONS · DIGITAL PARKING TAG
-                </div>
+              {/* Graphite Dark Footer */}
+              <div className="border-t-2 border-[#0B7A72] bg-[#0B0D0E] px-6 py-4 text-center">
+                <p className="text-xs font-extrabold tracking-widest text-white">
+                  SYNCURA <span className="text-[#3DD6C8]">SOLUTIONS</span>
+                </p>
+                <p className="mt-1 text-[10px] font-semibold tracking-[0.25em] text-[#CDD3D5]">
+                  DIGITAL PARKING TAG
+                </p>
               </div>
             </div>
           ) : cardMode === "standee" ? (

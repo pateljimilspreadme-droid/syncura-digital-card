@@ -1,10 +1,10 @@
+import Image from "next/image";
 import {
   AlertCircle,
   Car,
   MessageCircle,
   Phone,
   PhoneCall,
-  ShieldCheck,
 } from "lucide-react";
 import { ShareProfileButton } from "@/components/cards/ShareProfileButton";
 import type { CardProfileData } from "@/types/database";
@@ -42,8 +42,14 @@ export function ParkingTemplate({ slug, profile }: ParkingTemplateProps) {
       {/* Syncura Solutions Branded Hero (Graphite Dark + Signal Teal) */}
       <section className="border-b border-[#262C2F] bg-[#0B0D0E] text-white">
         <div className="animate-card-up mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#0E9488]/40 bg-[#0B7A72]/20 px-3 py-1 text-xs font-semibold text-[#3DD6C8]">
-            <ShieldCheck className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[#0E9488]/40 bg-[#15191B] px-3 py-1.5 text-xs font-semibold text-[#3DD6C8]">
+            <Image
+              src="/syncura-logo.png"
+              alt="Syncura Solutions"
+              width={18}
+              height={18}
+              className="rounded"
+            />
             <span>Syncura Solutions · Smart Vehicle QR</span>
           </div>
 

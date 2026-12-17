@@ -2,6 +2,12 @@
 
 All notable project changes are recorded chronologically below.
 
+## [2026-12-17] — Bulk Pre-Printed QR Tags & First-Scan Activation
+- Added `supabase/migrations/0006_qr_tags_inventory.sql` with the `qr_tags` table (RLS + role grants) and atomic `SECURITY DEFINER` function `activate_qr_tag()` for one-time first-scan activation.
+- Added `/t/[tagCode]` public route and `TagActivationForm.tsx` so scanning an `unassigned` tag shows a one-time activation form, and subsequent scans display the locked `ParkingTemplate` card (no public editing).
+- Added `/admin/tags` (`BulkTagGeneratorForm.tsx`, `QrTagActions.tsx`, `QrTagBatchPrintButton.tsx`) and `QR Tags` navigation item in `AdminShell.tsx` to generate sequential tag batches, download `Tag ID` stickers (`carStickerSvg.ts`), print A4 sticker sheets, reset/disable tags, and edit linked vehicle cards.
+- Updated custom production domain to `https://qr.syncurasolution.com`.
+
 ## [2026-12-16] — Public Vehicle QR Page Redesign
 - Redesigned `ParkingTemplate.tsx` (mobile-first header with number plate, consistent contact buttons, owner note, Syncura parking tag offer and compact footer). Call, WhatsApp, Emergency and Share behaviour unchanged.
 - Added `src/lib/brand.ts` for the official Syncura website and contact link; set to `https://syncurasolution.com` and the Syncura WhatsApp number (an empty value hides the button or link).

@@ -32,9 +32,9 @@ interface NavItem {
 const navItems: NavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Customers", href: "/admin/customers", icon: Users },
+  { label: "QR Tags", href: "/admin/tags", icon: QrCode },
   { label: "Digital Cards", icon: CreditCard, phaseBadge: "Phase 3" },
   { label: "Templates", icon: LayoutTemplate, phaseBadge: "Phase 3" },
-  { label: "QR Codes", icon: QrCode, phaseBadge: "Phase 4" },
   { label: "Settings", icon: Settings, phaseBadge: "Soon" },
 ];
 

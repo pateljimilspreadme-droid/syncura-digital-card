@@ -111,3 +111,17 @@ export interface CardMedia {
 export interface CustomerWithCard extends Customer {
   digital_cards: DigitalCard[];
 }
+
+export type QrTagStatus = "unassigned" | "active" | "disabled";
+
+export interface QrTag {
+  id: string;
+  tag_code: string;
+  batch_name: string;
+  partner_name: string | null;
+  status: QrTagStatus;
+  digital_card_id: string | null;
+  activated_at: string | null;
+  created_at: string;
+  updated_at: string;
+}

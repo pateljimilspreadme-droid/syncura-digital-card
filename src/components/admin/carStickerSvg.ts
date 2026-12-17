@@ -53,12 +53,19 @@ function fitText(
 
 export function buildCarStickerSvg(params: {
   vehicleNumber: string;
+  badgeLabel?: string;
   scanText: string;
   svgMarkup: string;
   logoDataUrl: string | null;
   width?: number;
 }): string {
-  const { vehicleNumber, scanText, svgMarkup, logoDataUrl } = params;
+  const {
+    vehicleNumber,
+    badgeLabel = "Vehicle Owner ID",
+    scanText,
+    svgMarkup,
+    logoDataUrl,
+  } = params;
   const width = params.width ?? CAR_STICKER_WIDTH;
   const height = Math.round(
     (width * CAR_STICKER_HEIGHT) / CAR_STICKER_WIDTH
@@ -78,7 +85,7 @@ export function buildCarStickerSvg(params: {
   <path d="M341 998 L364 1006 V1027 C364 1043 354 1052 341 1058 C328 1052 318 1043 318 1027 V1006 Z" fill="${COLOR.tealDark}" stroke="${COLOR.teal}" stroke-width="3" stroke-linejoin="round"/>
   <path d="M331 1027 L338 1034 L352 1020" fill="none" stroke="${COLOR.white}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
   <line x1="397" y1="997" x2="397" y2="1059" stroke="${COLOR.teal}" stroke-width="2"/>
-  <text x="426" y="1018" font-size="27" font-weight="500" fill="${COLOR.textSecondary}">Vehicle Owner ID</text>
+  <text x="426" y="1018" font-size="27" font-weight="500" fill="${COLOR.textSecondary}">${escapeXml(badgeLabel)}</text>
   <text x="426" y="1059" font-size="35" font-weight="800" fill="${COLOR.graphite}"${fitText(vehicleNumber, 22, 260)}>${escapeXml(vehicleNumber)}</text>`
     : "";
 

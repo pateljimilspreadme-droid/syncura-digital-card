@@ -68,6 +68,18 @@ export function buildCardPublicUrl(slug: string): {
   return { url: `${baseUrl}/${cleanSlug}`, error: null };
 }
 
+export function buildTagPublicUrl(tagCode: string): {
+  url: string | null;
+  error: string | null;
+} {
+  const { baseUrl, error } = getQrBaseUrl();
+  if (!baseUrl || error) {
+    return { url: null, error };
+  }
+  const cleanCode = tagCode.trim().toUpperCase();
+  return { url: `${baseUrl}/t/${encodeURIComponent(cleanCode)}`, error: null };
+}
+
 export interface GeneratedQrAssets {
   pngDataUrl: string;
   svgMarkup: string;

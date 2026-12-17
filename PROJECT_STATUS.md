@@ -1,7 +1,7 @@
 # Syncura Digital Card — Project Status
 
-**Last Updated:** 2026-12-16  
-**Current Stage:** MVP Feature-Complete (Phases 1–4 Complete); Pending Vercel Production Deployment
+**Last Updated:** 2026-12-17  
+**Current Stage:** Deployed on `https://qr.syncurasolution.com` with Bulk Pre-Printed QR Tags & First-Scan Activation (pending `0006_qr_tags_inventory.sql` execution in Supabase)
 
 ---
 
@@ -25,7 +25,9 @@
   - `0002_table_grants.sql`
   - `0003_storage_card_media.sql`
   - `0004_optional_customer_phone.sql`
-- **Tables:** `admin_users`, `customers`, `digital_cards`, `card_media` (all RLS-enabled).
+  - `0005_service_role_grants.sql`
+  - `0006_qr_tags_inventory.sql` (created; ready to run in Supabase SQL Editor)
+- **Tables:** `admin_users`, `customers`, `digital_cards`, `card_media`, `qr_tags` (all RLS-enabled).
 - **Storage Bucket:** `card-media` (public read, admin-only write/delete, 5 MB max, JPG/PNG/WebP).
 
 ---
